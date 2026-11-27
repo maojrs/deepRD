@@ -1129,6 +1129,7 @@ def run_all_diagnostics(
     boxsize: float = BOXSIZE_DEFAULT,
     dt: float | None = None,
     diag_dir: str | Path | None = None,
+    acf_window_ns: float | None = None,
 ) -> None:
     """
     Run the full suite of rollout diagnostics, saving plots and a text summary
@@ -1145,6 +1146,15 @@ def run_all_diagnostics(
     boxsize      : periodic box side length
     dt           : output time step in ns; if None, read from parameters file
     diag_dir     : explicit output directory; defaults to {sim_dir}/diagnostics/
+    acf_window_ns: if set, every ACF (benchmark AND model) is computed on
+                   non-overlapping blocks of this length, averaged over ALL
+                   blocks (mTrajs_acf is then ignored). `_acf_1d` subtracts each
+                   series' own mean, which on short benchmark files (400/500 ns)
+                   removes part of the slow well-occupancy fluctuation and biases
+                   the long-lag dx ACF low; a 10 000 ns rollout is not biased the
+                   same way. Set this to the benchmark file length for a
+                   like-for-like comparison. Default None = the historical
+                   behaviour (unchanged).
     """
     sim_dir   = Path(sim_dir)
     bench_dir = Path(bench_dir)
@@ -1197,26 +1207,68 @@ def run_all_diagnostics(
     lag_v   = min(500,  T_min // 10)
     lag_q   = min(2000, T_min // 5)
 
-    print("Computing ACFs...")
-    b_acf_dx  = acf_tensor(b_dx,  lag_dx,  mTrajs_acf)
-    m_acf_dx  = acf_tensor(dx,    lag_dx,  mTrajs_acf)
-    b_acf_dvx = acf_tensor(b_dvx, lag_dx,  mTrajs_acf)
-    m_acf_dvx = acf_tensor(dvx,   lag_dx,  mTrajs_acf)
+    if acf_window_ns is not None:
+        w = int(round(acf_window_ns / dt))
+        if w - 2 <= T_bench < w:
+            # coarse-grained benchmarks lose a frame or two (e.g. 9999 for 500 ns):
+            # snap the window to the benchmark length instead of dropping every file
+            print(f"  acf window {w} steps -> {T_bench} (benchmark length)")
+            w = T_bench
 
-    b_acf_r1  = acf_tensor(b_r1,  lag_r,   mTrajs_acf)
-    m_acf_r1  = acf_tensor(r1,    lag_r,   mTrajs_acf)
-    b_acf_r2  = acf_tensor(b_r2,  lag_r,   mTrajs_acf)
-    m_acf_r2  = acf_tensor(r2,    lag_r,   mTrajs_acf)
+        def _blocks(x):
+            x = x.numpy() if torch.is_tensor(x) else np.asarray(x)
+            nb = x.shape[1] // w
+            if nb < 1:
+                raise ValueError(f"acf_window_ns={acf_window_ns} longer than the trajectories")
+            x = x[:, : nb * w]
+            return x.reshape((x.shape[0] * nb, w) + x.shape[2:])
 
-    b_acf_v1  = acf_tensor(b_v1,  lag_v,   mTrajs_acf)
-    m_acf_v1  = acf_tensor(v1,    lag_v,   mTrajs_acf)
-    b_acf_v2  = acf_tensor(b_v2,  lag_v,   mTrajs_acf)
-    m_acf_v2  = acf_tensor(v2,    lag_v,   mTrajs_acf)
+        (b_dx_a, dx_a, b_dvx_a, dvx_a, b_r1_a, r1_a, b_r2_a, r2_a, b_v1_a, v1_a, b_v2_a, v2_a,
+         b_q1_a, q1_a, b_q2_a, q2_a) = [_blocks(x) for x in (
+            b_dx, dx, b_dvx, dvx, b_r1, r1, b_r2, r2, b_v1, v1, b_v2, v2, b_q1, q1, b_q2, q2)]
+        T_min = w
+        lag_dx  = min(2000, T_min // 5)
+        lag_r   = min(100,  T_min // 20)
+        lag_v   = min(500,  T_min // 10)
+        lag_q   = min(2000, T_min // 5)
+        nb_b, nb_m = b_dx_a.shape[0], dx_a.shape[0]
+        print(f"Computing ACFs on {acf_window_ns:g} ns blocks "
+              f"(benchmark {nb_b} blocks, model {nb_m} blocks, all used)...")
 
-    b_acf_q1  = acf_tensor(b_q1,  lag_q,   mTrajs_acf)
-    m_acf_q1  = acf_tensor(q1,    lag_q,   mTrajs_acf)
-    b_acf_q2  = acf_tensor(b_q2,  lag_q,   mTrajs_acf)
-    m_acf_q2  = acf_tensor(q2,    lag_q,   mTrajs_acf)
+        def acf_b(x, lag):
+            return acf_tensor(x, lag, nb_b)
+
+        def acf_m(x, lag):
+            return acf_tensor(x, lag, nb_m)
+    else:
+        (b_dx_a, dx_a, b_dvx_a, dvx_a, b_r1_a, r1_a, b_r2_a, r2_a, b_v1_a, v1_a, b_v2_a, v2_a,
+         b_q1_a, q1_a, b_q2_a, q2_a) = (
+            b_dx, dx, b_dvx, dvx, b_r1, r1, b_r2, r2, b_v1, v1, b_v2, v2, b_q1, q1, b_q2, q2)
+
+        def acf_b(x, lag):
+            return acf_tensor(x, lag, mTrajs_acf)
+        acf_m = acf_b
+        print("Computing ACFs...")
+
+    b_acf_dx  = acf_b(b_dx_a,  lag_dx)
+    m_acf_dx  = acf_m(dx_a,    lag_dx)
+    b_acf_dvx = acf_b(b_dvx_a, lag_dx)
+    m_acf_dvx = acf_m(dvx_a,   lag_dx)
+
+    b_acf_r1  = acf_b(b_r1_a,  lag_r)
+    m_acf_r1  = acf_m(r1_a,    lag_r)
+    b_acf_r2  = acf_b(b_r2_a,  lag_r)
+    m_acf_r2  = acf_m(r2_a,    lag_r)
+
+    b_acf_v1  = acf_b(b_v1_a,  lag_v)
+    m_acf_v1  = acf_m(v1_a,    lag_v)
+    b_acf_v2  = acf_b(b_v2_a,  lag_v)
+    m_acf_v2  = acf_m(v2_a,    lag_v)
+
+    b_acf_q1  = acf_b(b_q1_a,  lag_q)
+    m_acf_q1  = acf_m(q1_a,    lag_q)
+    b_acf_q2  = acf_b(b_q2_a,  lag_q)
+    m_acf_q2  = acf_m(q2_a,    lag_q)
 
     print("Computing statistics and Wasserstein distances...")
     stats  = compute_summary_stats(b_q, b_v, b_r, b_dx, b_dvx,

@@ -125,6 +125,14 @@ def parse_args():
                             "the original dimer/boxsize5/benchmarkFPTcomparison/ 'CO' file is "
                             "mislabeled -- see tests/benchmarkFPTs/RESULTS.md."
                         ))
+    parser.add_argument("--acf-window-ns", type=float, default=None,
+                        help=(
+                            "Compute every ACF (benchmark and model) on non-overlapping blocks of "
+                            "this length, averaged over all blocks. Set it to the benchmark file "
+                            "length (e.g. 500 or 400) for a like-for-like comparison: per-series "
+                            "mean subtraction biases the long-lag dx ACF of short benchmark files "
+                            "low, but not that of long rollouts. Default: off (historical behaviour)."
+                        ))
     parser.add_argument("--diag-dir", default=None,
                         help=(
                             "Non-standard output directory for the scoreboard (plots + summaries). "
@@ -172,6 +180,7 @@ def main():
             boxsize       = args.boxsize,
             dt            = args.dt,
             diag_dir      = diag_dir,
+            acf_window_ns = args.acf_window_ns,
         )
         print(f"\nDiagnostics saved to: {diag_dir}")
 
