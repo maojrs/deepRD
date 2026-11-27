@@ -762,11 +762,11 @@ class langevinNoiseSamplerDimerGlobal(langevinNoiseSamplerDimer):
         elif self.conditionedOn == 'piririm':
             return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2))
         elif self.conditionedOn == 'pidqi':
-            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, np.array([self.axisRelVelocity[index]])))
+            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, np.array([self.relDistance[index]])))
         elif self.conditionedOn == 'pidqiri':
-            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, np.array([self.axisRelVelocity[index]]), particle1.aux1, particle2.aux1))
+            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, np.array([self.relDistance[index]]), particle1.aux1, particle2.aux1))
         elif self.conditionedOn == 'pidqiririm':
-            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, np.array([self.axisRelVelocity[index]]), particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2))
+            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, np.array([self.relDistance[index]]), particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2))
         elif self.conditionedOn == 'pipim':
             return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3))
         elif self.conditionedOn == 'pipimri':
@@ -784,9 +784,9 @@ class langevinNoiseSamplerDimerGlobal(langevinNoiseSamplerDimer):
         elif self.conditionedOn == 'piMdqidpiriM':
             return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, particle1.vel1, particle2.vel1, particle1.vel2, particle2.vel2, np.array([self.relDistance[index]]), np.array([self.axisRelVelocity[index]]), particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2, particle1.aux4, particle2.aux4, particle1.aux5, particle2.aux5))
         elif self.conditionedOn == 'pipimdqi':
-            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, np.array([self.axisRelVelocity[index]])))
+            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, np.array([self.relDistance[index]])))
         elif self.conditionedOn == 'pipimdqiri':
-            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, np.array([self.axisRelVelocity[index]]), particle1.aux1, particle2.aux1))
+            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, np.array([self.relDistance[index]]), particle1.aux1, particle2.aux1))
         elif self.conditionedOn == 'pipimdpiririm':
             return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, np.array([self.axisRelVelocity[index]]), particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2))
         elif self.conditionedOn == 'pipimdqiririm':
