@@ -50,12 +50,11 @@ from scipy.stats import ks_2samp, wasserstein_distance
 _SCRIPT_DIR = Path(__file__).resolve().parent
 _REPO_ROOT = _SCRIPT_DIR.parent.parent.parent
 sys.path.insert(0, str(_REPO_ROOT))
-sys.path.insert(0, str(_REPO_ROOT / "tests" / "benchmarkFPTs"))
 
 import deepRD.tools.analysisTools as analysisTools
 import deepRD.tools.trajectoryTools as trajectoryTools
-from deepRD.noiseSampler.diagnostics.rollout_diags import reflected_kde, compute_fpt_stats
-from compute_true_fpt import entry_to_arrival_fpt
+from deepRD.noiseSampler.diagnostics.rollout_diags import (
+    reflected_kde, compute_fpt_stats, entry_to_arrival_fpt)
 
 DEFAULT_OUTPUT_ROOT = "/group/ag_cmb/scratch/maojrs/stochasticClosure/bistable/boxsize5"
 CVAE_RUNS_ROOT = Path(DEFAULT_OUTPUT_ROOT) / "cvaeRuns"
