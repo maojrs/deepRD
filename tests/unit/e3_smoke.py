@@ -1,8 +1,13 @@
+"""E3DimerCVAE smoke and symmetry helpers used by test_e3.py.
+
+Moved from deepRD/noiseSampler/e3cvae/tests.py on 2026-11-27 (helpers do not belong
+in the installed package). Not collected by pytest: the file name has no test_ prefix.
+"""
 import torch
 from e3nn import o3
 
-from .losses import e3_cvae_axial_loss
-from .tools import append_z_to_decoder_features, build_dimer_graph_batch, rotate_batch_vectors
+from deepRD.noiseSampler.e3cvae.losses import e3_cvae_axial_loss
+from deepRD.noiseSampler.e3cvae.tools import append_z_to_decoder_features, build_dimer_graph_batch, rotate_batch_vectors
 
 
 def make_random_dimer_batch(batch_size=4, device="cpu", dtype=torch.float32):
