@@ -957,59 +957,6 @@ def get_nlags(cond_type):
         raise ValueError(f'Undefined conditioning. Set the correct lag number for {cond_type}')
 
 
-# MDN Utilities
-
-def make_component_target_r1_r2(r_next, r_star=0.081, r_max=0.1):
-    """
-    r_next: [B, 6] in physical units
-
-    returns:
-        y_comp: [B] long
-            0 = main
-            1 = r1 bump
-            2 = r2 bump
-    """
-    r1_norm = torch.linalg.norm(r_next[..., :3], dim=-1)
-    r2_norm = torch.linalg.norm(r_next[..., 3:6], dim=-1)
-
-    r1_bump = r1_norm > r_star
-    r2_bump = r2_norm > r_star
-
-    if r_max is not None:
-        r1_bump = r1_bump & (r1_norm <= r_max)
-        r2_bump = r2_bump & (r2_norm <= r_max)
-
-    y_comp = torch.zeros(r_next.shape[0], device=r_next.device, dtype=torch.long)
-
-    # If only r1 is bump
-    y_comp[r1_bump & ~r2_bump] = 1
-
-    # If only r2 is bump
-    y_comp[r2_bump & ~r1_bump] = 2
-
-    # Rare ambiguous case: both are bump.
-    # Assign to the larger one.
-    both = r1_bump & r2_bump
-    y_comp[both & (r1_norm >= r2_norm)] = 1
-    y_comp[both & (r2_norm > r1_norm)] = 2
-    
-    print(
-        "main fraction:", (y_comp == 0).float().mean().item(),
-        "r1 bump:", torch.sum(y_comp == 1).item(),
-        "r2 bump:", torch.sum(y_comp == 2).item(),
-        "both raw:", torch.sum(both).item(),
-    )
-    return y_comp
-
-
-
-
-
-
-
-
-
-
 # Not used for now (will clean up later)
 
 def apply_periodic(q, boxsize):

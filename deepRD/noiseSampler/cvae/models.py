@@ -1,6 +1,6 @@
 import torch
 import torch.nn as nn
-from deepRD.tools.modelsTools import MLP, DiagGaussianHead, reparam, FullGaussianHead
+from deepRD.tools.modelsTools import MLP, DiagGaussianHead, reparam
 
 # ---------- CVAE ----------
 class CVAE(nn.Module):
@@ -264,98 +264,4 @@ class CVAE_LF(nn.Module):
         
         mu, log_sigma = self.decode(z, c)
         r = mu + torch.exp(log_sigma) * torch.randn_like(mu) * Tr
-        return r
-
-
-# ---------- CVAE ----------
-class CVAE_E3(CVAE):
-    """
-    SO(3) equivariant version of the CVAE. 
-    Standard prior N(0, I) and Gaussian encoder/decoder with diagonal covariances.
-    """
-    def __init__(self, zdim=3, system_type="dimer", cond_type="E3_base", hidden=(256,256)):
-
-        idim_map = {"dimer": 18}
-        cdim_map = {
-                "dimer": {
-                    "E3_base": 18
-                },
-            }
-        dim_maps = (idim_map, cdim_map)
-        super().__init__(zdim, system_type, cond_type, hidden, dim_maps)
-
-        self.N_vec = self.idim//2
-    
-    def prior_params(self, c=None, batch_shape=None, device=None, dtype=None):
-        """
-        Standard Gaussian prior:
-
-            p(z) = N(0, I)
-
-        Returns p_mu = 0, p_logvar = 0.
-
-        c is accepted only for API compatibility with the learned-prior version.
-        """
-        if c is not None:
-            shape = (*c.shape[:-1], self.zdim)
-            device = c.device
-            dtype = c.dtype
-        else:
-            assert batch_shape is not None, "Need either c or batch_shape."
-            shape = (*batch_shape, self.zdim)
-
-        p_mu = torch.zeros(shape, device=device, dtype=dtype)
-        p_logvar = torch.zeros(shape, device=device, dtype=dtype)
-
-        return p_mu, p_logvar
-    
-    # ----- sampling ----- #
-    @torch.no_grad()
-    def sample_torch(self, c, Tr=1.0, Tz=1.0):
-        """
-        Samples the decoder output from torch tensor, no (de)normalisation.
-        """
-        # samples z from p(z) ~ N(0,1)
-        z = torch.randn(
-            *c.shape[:-1],
-            self.zdim,
-            device=c.device,
-            dtype=c.dtype,
-        ) * Tz
-        
-        mu, log_sigma = self.decode(z, c)
-        r = mu + torch.exp(log_sigma) * torch.randn_like(mu) * Tr
-        return r
-    
-
-
-
-### other classes ###
-class CVAE_FullGaussian(CVAE_LF):
-
-    def __init__(self, zdim=3, system_type="dimer", cond_type="piri", hidden=(128,128)):
-        super().__init__(zdim, system_type, cond_type, hidden)
-        self.decoder = FullGaussianHead(zdim + self.cdim, self.idim, hidden=hidden)
-
-    def decode(self, z, c):
-        mu, L = self.decoder(torch.cat([z, c], dim=-1))
-        return mu, L
-
-    @torch.no_grad()
-    def sample_torch(self, c, Tr=1.0, Tz=1.0, return_stats=False):
-        # samples z from p(z) ~ N(0,1)
-        z = torch.randn(
-            *c.shape[:-1],
-            self.zdim,
-            device=c.device,
-            dtype=c.dtype,
-        ) * Tz
-
-        mu, L = self.decode(z, c)
-
-        eps = torch.randn_like(mu)  # (..., D)
-        r = mu + Tr * torch.einsum('...ij,...j->...i', L, eps)
-
-        if return_stats:
-            return r, (mu, L)
         return r

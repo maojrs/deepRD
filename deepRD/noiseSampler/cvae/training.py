@@ -267,46 +267,11 @@ def evaluate_cvae(model, val_loader, beta, return_parts=False, per_sample=False,
 #
 # Model-specific kwargs (pass via **model_kwargs):
 #   CVAE / CVAE_LF  →  free_bits=0.0
-#   CVAE_MDN        →  lambda_gate=0.0, lambda_comp=0.0
 #
 # Batch format is inferred from the number of elements per batch:
 #   (r_next, c)        →  standard, uniform weights
 #   (r_next, c, w)     →  standard, importance weights
-#   (r_next, c, w, y)  →  MDN – weights + component labels required
-
-import math as _math
-
-
-# ── MDN loss primitives ───────────────────────────────────────────────────────
-
-def _mdn_nll_per_sample(x, logit_pi, mu, log_sig):
-    """Mixture-of-diagonal-Gaussians NLL.  x:[B,D] → [B]"""
-    x = x[:, None, :]                                              # [B, 1, D]
-    log_var = 2.0 * log_sig
-    log_prob_comp = (-0.5 * (
-        (x - mu) ** 2 * torch.exp(-log_var) + log_var + _math.log(2.0 * _math.pi)
-    )).sum(dim=-1)                                                  # [B, K]
-    log_pi = torch.nn.functional.log_softmax(logit_pi, dim=-1)    # [B, K]
-    return -torch.logsumexp(log_pi + log_prob_comp, dim=-1)        # [B]
-
-
-def _mdn_gate_ce_per_sample(logit_pi, y_comp):
-    """Cross-entropy over mixture gates.  logit_pi:[B,K], y_comp:[B] → [B]"""
-    return torch.nn.functional.cross_entropy(logit_pi, y_comp.long(), reduction="none")
-
-
-def _mdn_comp_nll_per_sample(x, mu, log_sig, component_idx):
-    """NLL of x under the *assigned* component.  → [B]"""
-    idx   = component_idx.long()
-    batch = torch.arange(x.shape[0], device=x.device)
-    mu_k    = mu[batch, idx, :]       # [B, D]
-    lsig_k  = log_sig[batch, idx, :]  # [B, D]
-    return (0.5 * (
-        ((x - mu_k) / torch.exp(lsig_k)) ** 2
-        + 2.0 * lsig_k
-        + _math.log(2.0 * _math.pi)
-    )).sum(dim=-1)                     # [B]
-
+#   (r_next, c, w, y)  →  accepted; the label column y is ignored
 
 # ── batch unpacking ───────────────────────────────────────────────────────────
 
@@ -362,48 +327,12 @@ def _step_cvae(model, batch, beta, device, free_bits=0.0):
     return loss, {"nll": nll, "kl": kl}
 
 
-def _step_mdn(model, batch, beta, device, lambda_gate=0.0, lambda_comp=0.0):
-    """
-    Forward + loss for CVAE_MDN (mixture-density decoder).
-    Batch must be (r_next, c, w, y).
-    Returns (loss, {"nll", "kl", "gate", "comp"}).
-    """
-    from deepRD.noiseSampler.cvae.losses import kl_diag_per_sample
-    r_next, c, w, y = _unpack_batch(batch, device)
-    r_next = flatten_batch_time(r_next)
-    c      = flatten_batch_time(c)
-    w      = flatten_batch_time(w).squeeze(-1)
-    y      = flatten_batch_time(y).squeeze(-1)
-
-    dec_out, q, p = model(r_next, c)
-    q_mu, q_logv = q
-    p_mu, p_logv = p
-    logit_pi, mu_r, log_sig_r = dec_out
-
-    nll  = _mdn_nll_per_sample(r_next, logit_pi, mu_r, log_sig_r)  # [B]
-    kl   = kl_diag_per_sample(q_mu, q_logv, p_mu, p_logv)          # [B]
-    gate = _mdn_gate_ce_per_sample(logit_pi, y)                     # [B]
-    comp = _mdn_comp_nll_per_sample(r_next, mu_r, log_sig_r, y)    # [B]
-
-    per_sample_loss = nll + beta * kl + lambda_gate * gate + lambda_comp * comp
-    loss, nll_s, kl_s, gate_s, comp_s = _weighted_mean(
-        [per_sample_loss, nll, kl, gate, comp], w
-    )
-    return loss, {"nll": nll_s, "kl": kl_s, "gate": gate_s, "comp": comp_s}
-
-
 # ── dispatch ──────────────────────────────────────────────────────────────────
 
 def _resolve_step_fn(model, model_kwargs):
     """Return a bound step_fn(model, batch, beta, device) → (loss, parts)."""
-    from deepRD.noiseSampler.cvaeSampler import CVAE_MDN
-    if isinstance(model, CVAE_MDN):
-        lg = float(model_kwargs.get("lambda_gate") or 0.0)
-        lc = float(model_kwargs.get("lambda_comp") or 0.0)
-        return lambda m, b, beta, dev: _step_mdn(m, b, beta, dev, lg, lc)
-    else:
-        fb = float(model_kwargs.get("free_bits") or 0.0)
-        return lambda m, b, beta, dev: _step_cvae(m, b, beta, dev, fb)
+    fb = float(model_kwargs.get("free_bits") or 0.0)
+    return lambda m, b, beta, dev: _step_cvae(m, b, beta, dev, fb)
 
 
 # ── general training loop ─────────────────────────────────────────────────────
@@ -426,7 +355,7 @@ def train_model(
     **model_kwargs,
 ):
     """
-    General training loop for CVAE variants (standard and MDN).
+    General training loop for the Gaussian-decoder CVAE variants.
 
     All shared logic (optimizer, LR schedule, KL warmup, AMP, early stopping,
     checkpointing) lives here.  Model-specific forward/loss dispatch is handled
@@ -436,13 +365,11 @@ def train_model(
     ----------
     model_kwargs : forwarded to the per-class step function, e.g.
         free_bits=0.2          # for CVAE / CVAE_LF
-        lambda_gate=5.0        # for CVAE_MDN
-        lambda_comp=0.1        # for CVAE_MDN
 
     Returns
     -------
-    dict with keys  train_total, train_nll, train_kl [, train_gate, train_comp],
-                    val_total,   val_nll,   val_kl   [, val_gate,   val_comp],
+    dict with keys  train_total, train_nll, train_kl,
+                    val_total,   val_nll,   val_kl,
                     best_val_loss, best_epoch.
     """
     step_fn = _resolve_step_fn(model, model_kwargs)

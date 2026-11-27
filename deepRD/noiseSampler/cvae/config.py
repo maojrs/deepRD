@@ -70,7 +70,7 @@ class TrainingSection:
     validate_every: int = 1
     weights_for_training: bool = False
     num_workers: int = 0
-    # MDN specific parameters
+    # Retired CVAE_MDN parameters; kept so existing config.yaml files still load
     lambda_gate: float | None = None
     lambda_comp: float | None = None
 
@@ -129,12 +129,11 @@ def build_model_from_config(config: CVAEConfig):
         from deepRD.noiseSampler.cvaeSampler import CVAE_LF as model_class
     elif config.model.model_type == "CVAE_SP":
         from deepRD.noiseSampler.cvaeSampler import CVAE_SP as model_class
-    elif config.model.model_type == "CVAE_MDN":
-        from deepRD.noiseSampler.cvaeSampler import CVAE_MDN as model_class
-    elif config.model.model_type == "CVAE_Inv":
-        from deepRD.noiseSampler.cvaeSampler import CVAE_Inv as model_class
-    elif config.model.model_type == "CVAE_E3":
-        from deepRD.noiseSampler.cvaeSampler import CVAESampler_E3 as model_class
+    elif config.model.model_type in ("CVAE_MDN", "CVAE_Inv", "CVAE_E3", "CVAE_FullGaussian"):
+        raise ValueError(
+            f"{config.model.model_type} was retired on 2026-11-27 (CODE_RELEASE_SPEC.md §1.3); "
+            "check out tag safety/pre-consolidation-2026-11-27 to load it."
+        )
     else:
         raise ValueError(f"Unknown model type: {config.model.model_type}")
 
