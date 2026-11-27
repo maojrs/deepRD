@@ -55,8 +55,7 @@ STRIDE = 1
 # ── Inference-time sampler-wrapper registry ───────────────────────────────────
 # Each wrapper is applied AFTER the model is loaded and before it is handed to the
 # integrator. Signature: wrap(model, run_dir, args) -> model. Add new inference
-# fixes here (fixa/rbf/student) by importing their loader lazily inside the fn, so
-# the canonical Gen script stays importable without any tests/ campaign module.
+# fixes here by importing their loader lazily inside the fn.
 def _wrap_none(model, run_dir, args):
     return model
 
@@ -67,9 +66,7 @@ def _wrap_fixm(model, run_dir, args):
         raise ValueError("--sampler-wrapper fixm requires run-dir mode (not --checkpoint).")
     if not args.wrapper_bias_path:
         raise ValueError("--sampler-wrapper fixm requires --wrapper-bias-path.")
-    # Lazy import: keeps the canonical script free of a hard tests/ dependency.
-    sys.path.insert(0, str(_REPO_ROOT / "tests" / "condmean_rollout"))
-    from fixm_sampler import load_cvae_lf_m_run
+    from deepRD.noiseSampler.corrections.condmean import load_cvae_lf_m_run
     _, wrapped, _ = load_cvae_lf_m_run(
         str(run_dir), bias_path=args.wrapper_bias_path,
         gain=args.wrapper_gain, boxsize=BOXSIZE)
