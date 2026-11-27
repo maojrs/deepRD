@@ -755,8 +755,8 @@ def reflected_kde(data: np.ndarray, grid: np.ndarray, bw_method=None) -> np.ndar
 def other_transition_fpt_dir(fpt_sim_dir: str | Path) -> tuple[str, str, Path]:
     """
     Given an FPT sim directory for one transition type (name matching
-    FPT_{OC|CO}_<nsims>x<tfinal>[_<tag>], as produced by
-    benchmarkFPTreducedDimerCVAEGen.py / benchmarkFPTreducedDimerE3Gen.py),
+    FPT_{OC|CO}_<nsims>x<tfinal>[_<tag>], as produced by the reset-based
+    benchmarkFPTreducedDimer{CVAE,E3}Gen.py, retired 2026-11-27, see git history),
     return (this_type, other_type, sibling_dir) where sibling_dir is the
     directory with the same name but the other transition type, in the same
     parent directory. Existence of sibling_dir is not checked here.
@@ -943,8 +943,8 @@ def run_fpt_diagnostics(
 
     fpt_sim_dir   : simulation-output directory for ONE transition type
                      (name matching FPT_{OC|CO}_<nsims>x<tfinal>[_<tag>], as
-                     produced by benchmarkFPTreducedDimerCVAEGen.py /
-                     benchmarkFPTreducedDimerE3Gen.py). The sibling directory
+                     produced by the reset-based benchmarkFPTreducedDimer
+                     {CVAE,E3}Gen.py, retired 2026-11-27). The sibling directory
                      for the other transition type -- same parent, same name
                      with OC/CO swapped -- is auto-discovered alongside it.
                      If that sibling (or its FPT file) doesn't exist, the
