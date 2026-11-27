@@ -1,6 +1,5 @@
 import torch
 import torch.nn as nn
-import torchvision
 from deepRD.tools.modelsTools import MLP, DiagGaussianHead, reparam, FullGaussianHead
 
 # ---------- CVAE ----------
