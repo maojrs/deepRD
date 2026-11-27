@@ -1,0 +1,57 @@
+# editor and agent state
+.vscode/
+.agents/
+.codex/
+.claude/
+build/
+deepRD.egg-info/
+dist/
+**/dev/
+**/.ipynb_checkpoints/
+notebooks/
+**__pycache__**
+notebooks/stochasticClosure/
+notebooks/overdampedLangevin/
+notebooks/openSystems/
+notebooks/langevin.ipynb
+notebooks/langevinNoiseSampler.ipynb
+notebooks/openSystems/classic_smoluchowski.ipynb
+notebooks/openSystems/plotSmoluchowski.ipynb
+notebooks/overdampedLangevin.ipynb
+misc/
+output.png
+deepRD/noiseSampler/training/
+deepRD/noiseSampler/results/
+
+# tests/: research campaigns stay local (legacy); the unit suite and the regression
+# goldens are tracked.
+tests/*
+!tests/unit/
+!tests/regression/
+# paper-table goldens stay local until dynCGpaper/ is released (CODE_RELEASE_SPEC.md Phase 4)
+tests/regression/goldens/paper_k10/
+
+thesis/
+thesis_legacy/
+dynCGpaper/
+locked_models/
+*.pdf
+
+# LaTeX build artifacts
+*.aux
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+
+AGENTS.md
+CLAUDE.md
+PROJECT_CONTEXT.md
+PROJECT_TODOS.md
