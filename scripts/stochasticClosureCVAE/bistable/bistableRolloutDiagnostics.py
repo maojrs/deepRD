@@ -19,6 +19,17 @@ reference is computed the same way, so both sides are consistent. The collective
 variable is the particle x-position; wells sit at x = ±MINIMA_DIST (1.5), and
 L->R / R->L should be roughly symmetric.
 
+The FPT is WINDOW-MATCHED by default (margin 0.3): the long rollout is chopped
+into benchmark-length (500 ns) blocks before the crossings are extracted, so the
+model is censored exactly as the reference is. Unlike the dimer, the bistable
+has no purpose-built uncensored FPT reference — its benchmark is 2500 files of
+exactly 500 ns — so matching is the only valid comparison, and a full-length
+model estimate is not commensurable with it. Before 2026-08-14 this script ran
+unsegmented at margin 0.5, which is where the inflated FPTs recorded in
+`locked_models/bistable/*/diags/*/fpt_summary.txt` come from; `--fpt-window full`
+reproduces that old behaviour. The thesis quotes the matched numbers, produced by
+`scripts/thesis/make_all_figures.py` via `figure_utils.matched_fpts`.
+
 --sim-dir is the path *relative to* the bistable cvaeRuns/ root, e.g.:
 
     python bistableRolloutDiagnostics.py --sim-dir piri/001_base/100x10000
@@ -146,14 +157,28 @@ def acf_vector(arr, lag, mtrajs, rng):
 
 # ── FPT (core-set, cold-start-free) ──────────────────────────────────────────────
 
-def coreset_fpts(x, margin, dt):
+def coreset_fpts(x, margin, dt, window_steps=None):
     """
     x: (n_traj, T) particle x-position. Returns dict with 'LR' and 'RL' FPT arrays.
     Wells at ±MINIMA_DIST; left core x < -MINIMA_DIST+margin, right core x > MINIMA_DIST-margin.
     L->R maps to entry_to_arrival_fpt direction 'CO' (A=left, B=right); R->L to 'OC'.
+
+    `window_steps` chops each trajectory into blocks of that length first. This
+    is NOT cosmetic on the bistable: the benchmark trajectories are 500 ns and
+    physically cannot record a crossing longer than that, while the rollouts are
+    10 000 ns and do. Comparing the two unsegmented charges the model for the
+    slow tail the reference is censored out of — on the locked `piri` model that
+    reads 205/213 ns against a 107/108 ns benchmark, where the matched estimator
+    says 132/133 against 107/108. Pass the benchmark's own length, so the two
+    sides are censored identically; `None` keeps the raw full-length estimate.
+    This mirrors what the x-position ACF above already does.
     """
     lo = -MINIMA_DIST + margin
     hi = MINIMA_DIST - margin
+    x = np.asarray(x)
+    if window_steps is not None and x.shape[1] > window_steps:
+        nseg = x.shape[1] // window_steps
+        x = x[:, :nseg * window_steps].reshape(x.shape[0] * nseg, window_steps)
     return {
         "LR": entry_to_arrival_fpt(x, lo, hi, "CO", dt),
         "RL": entry_to_arrival_fpt(x, lo, hi, "OC", dt),
@@ -285,9 +310,17 @@ def marginal_summary(b_q, b_v, b_r, q, v, r, label):
     return "\n".join(lines) + "\n"
 
 
-def fpt_summary(fpt_rows, label):
+def fpt_summary(fpt_rows, label, margin=None, window_ns=None):
     lines = ["=" * 68, f"FIRST-PASSAGE-TIME DIAGNOSTICS (core-set) — model label: {label}", "=" * 68,
              "method: core-set entry-to-arrival on rollout x-position (cold-start-free)"]
+    if margin is not None:
+        lines.append(f"margin: {margin}")
+    if window_ns is not None:
+        lines.append(f"window: {window_ns:.0f} ns, benchmark-matched (both sides "
+                     "segmented before extraction)")
+    else:
+        lines.append("window: FULL-LENGTH — the model is not censored like the "
+                     "500 ns benchmark, so these means are NOT comparable")
     for row in fpt_rows:
         s = row["stats"]
         lines.append(f"\n── {row['name']} " + "─" * 40)
@@ -321,7 +354,15 @@ def parse_args():
     p.add_argument("--n-trajs", type=int, default=100, help="reduced trajectories to load")
     p.add_argument("--n-bench-trajs", type=int, default=400, help="benchmark trajectories to load")
     p.add_argument("--mtrajs-acf", type=int, default=20)
-    p.add_argument("--margin", type=float, default=0.5, help="core-set margin (cores at x<∓(1.5-margin))")
+    p.add_argument("--margin", type=float, default=0.3,
+                   help="core-set margin (cores at x<∓(1.5-margin)); 0.3 is the "
+                        "project convention (CLAUDE.md, thesis_sweeps/score.py)")
+    p.add_argument("--fpt-window", choices=("matched", "full"), default="matched",
+                   help="'matched' (default) segments the rollout into "
+                        "benchmark-length blocks before extracting FPTs, so both "
+                        "sides are censored identically; 'full' reproduces the "
+                        "pre-2026-08-14 unsegmented estimate, which is NOT "
+                        "comparable to the 500 ns benchmark")
     p.add_argument("--label", default=None)
     p.add_argument("--dt", type=float, default=None, help="output dt in ns (default: read from parameters)")
     p.add_argument("--seed", type=int, default=0)
@@ -383,10 +424,15 @@ def main():
     acf_v = (acf_vector(b_v, lag_v, args.mtrajs_acf, rng), acf_vector(v, lag_v, args.mtrajs_acf, rng))
     acf_r = (acf_vector(b_r, lag_r, args.mtrajs_acf, rng), acf_vector(r, lag_r, args.mtrajs_acf, rng))
 
-    # ── FPTs (core-set) ──
-    print("Computing core-set FPTs...")
-    b_fpt = coreset_fpts(b_q[..., 0], args.margin, dt)
-    m_fpt = coreset_fpts(q[..., 0], args.margin, dt)
+    # ── FPTs (core-set, window-matched to the benchmark) ──
+    # T_b is the benchmark trajectory length in steps, computed above for the ACF.
+    # The FPT is segmented to the same length for the same reason: the reference
+    # cannot observe a crossing longer than its own trajectory.
+    win = None if args.fpt_window == "full" else T_b
+    print(f"Computing core-set FPTs (margin {args.margin}, "
+          f"window {'full-length' if win is None else f'{T_b * dt:.0f} ns (benchmark-matched)'})...")
+    b_fpt = coreset_fpts(b_q[..., 0], args.margin, dt, win)
+    m_fpt = coreset_fpts(q[..., 0], args.margin, dt, win)
     fpt_rows = []
     for key, name in [("LR", "L->R"), ("RL", "R->L")]:
         row = {"name": name, "b_fpt": b_fpt[key], "m_fpt": m_fpt[key]}
@@ -416,7 +462,9 @@ def main():
 
     # ── summaries ──
     (diag_dir / "summary.txt").write_text(marginal_summary(b_q, b_v, b_r, q, v, r, label))
-    (diag_dir / "fpt_summary.txt").write_text(fpt_summary(fpt_rows, label))
+    (diag_dir / "fpt_summary.txt").write_text(
+        fpt_summary(fpt_rows, label, margin=args.margin,
+                    window_ns=None if win is None else T_b * dt))
     print((diag_dir / "summary.txt").read_text())
     print((diag_dir / "fpt_summary.txt").read_text())
     print(f"\nAll diagnostics written to: {diag_dir}")
