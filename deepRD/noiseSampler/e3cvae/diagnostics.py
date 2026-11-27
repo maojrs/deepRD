@@ -24,7 +24,7 @@ from deepRD.noiseSampler.e3cvae.tools import (
     construct_dqpipimririm_tensors,
 )
 from deepRD.noiseSampler.e3cvae.training import move_graph_batch_to_device
-from deepRD.potentials import pairBistableBias
+from deepRD.potentials import pairBistable
 
 
 def set_seed(seed: int) -> None:
@@ -517,7 +517,7 @@ def run_one_rollout(sampler, frame, params, n_steps: int, seed: int, lag2: bool 
         0,
         conditioned_on,
     )
-    integrator.setPairPotential(pairBistableBias(0.5, 0.5, 2))
+    integrator.setPairPotential(pairBistable(0.5, 0.5, 2))
     integrator.prepareSimulation(plist)
 
     p1.aux1 = frame["r1"].copy()
