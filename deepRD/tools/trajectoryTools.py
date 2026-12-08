@@ -1,6 +1,12 @@
+from __future__ import annotations
+
 import h5py
 import numpy as np
-import torch
+
+try:  # torch is only needed by the local-frame helpers at the end (pip install deepRD[nn])
+    import torch
+except ImportError:  # the integrators and binning samplers import this module without torch
+    torch = None
 
 # Functions to load trajectories and manipulate them
 

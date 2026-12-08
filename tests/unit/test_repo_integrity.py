@@ -122,3 +122,24 @@ def test_library_and_scripts_do_not_import_tests():
         if '"tests" /' in source or "'tests' /" in source or "/tests/" in source:
             offenders.append(path)
     assert not offenders, offenders
+
+
+_NO_TORCH = """
+import sys, importlib.abc
+class Block(importlib.abc.MetaPathFinder):
+    def find_spec(self, name, path, target=None):
+        if name.split(".")[0] in ("torch", "e3nn"):
+            raise ImportError("blocked " + name)
+sys.meta_path.insert(0, Block())
+import deepRD.tools.trajectoryTools
+from deepRD.diffusionIntegrators import langevinNoiseSamplerDimerGlobal
+import deepRD.noiseSampler.binning
+"""
+
+
+def test_integrators_import_without_torch():
+    """torch is an optional extra (setup.py 'nn'); the integrators and the binning
+    sampler must keep working without it."""
+    res = subprocess.run([sys.executable, "-c", _NO_TORCH], cwd=REPO_ROOT,
+                         capture_output=True, text=True, timeout=120)
+    assert res.returncode == 0, res.stderr[-2000:]
