@@ -1,3 +1,10 @@
+# macOS metadata
+.DS_Store
+**/.DS_Store
+
+# Model checkpoints (keep outside repo)
+deepRD/noiseSampler/Diffusion_checkpoints/
+
 # editor and agent state
 .vscode/
 .agents/
@@ -20,7 +27,9 @@ notebooks/openSystems/plotSmoluchowski.ipynb
 notebooks/overdampedLangevin.ipynb
 misc/
 output.png
-deepRD/noiseSampler/training/
+# local checkpoint symlinks (the folder itself holds tracked upstream training code)
+deepRD/noiseSampler/training/results
+deepRD/noiseSampler/training/results_e3
 deepRD/noiseSampler/results/
 
 # tests/: research campaigns stay local (legacy); the unit suite and the regression
@@ -33,6 +42,7 @@ tests/regression/goldens/paper_k10/
 
 thesis/
 thesis_legacy/
+kb/
 dynCGpaper/
 locked_models/
 *.pdf
