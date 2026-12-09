@@ -44,6 +44,7 @@ import deepRD.tools.analysisTools as analysisTools
 
 # ── Shared palette / style ──────────────────────────────────────────────────────
 BENCH_COLOR = "#1a1a1a"   # near-black reference
+BENCH_LABEL = "benchmark (MZ)"   # legend label of the benchmark curves (module-level, so callers can change it)
 BENCH_FILL  = "#1a1a1a"   # fill colour (used at low alpha)
 MODEL_COLOR = "#c0392b"   # accent (crimson) — primary model
 MODEL2_COLOR = "#2c7fb8"  # accent (blue)    — second model in overlays
@@ -155,7 +156,7 @@ def draw_dist(ax, b, m, label="model", *, bins=120, xlim=None,
     ax.hist(b, bins=edges, density=True, histtype="stepfilled",
             color=BENCH_FILL, alpha=0.12, lw=0.0)
     ax.hist(b, bins=edges, density=True, histtype="step",
-            color=BENCH_COLOR, lw=1.7, label="benchmark (MZ)")
+            color=BENCH_COLOR, lw=1.7, label=BENCH_LABEL)
     ax.hist(m, bins=edges, density=True, histtype="step",
             color=model_color, lw=2.1, label=label)
     for e in extras:
@@ -220,7 +221,7 @@ def draw_acf(ax, lags, b_acf, m_acf, label="model", *, model_color=MODEL_COLOR,
     primary ``lags``)."""
     extras = _norm_extras(extras)
     ax.axhline(0.0, color=GRID_COLOR, lw=0.8, zorder=0)
-    ax.plot(lags, _np(b_acf), color=BENCH_COLOR, lw=2.0, label="benchmark (MZ)")
+    ax.plot(lags, _np(b_acf), color=BENCH_COLOR, lw=2.0, label=BENCH_LABEL)
     ax.plot(lags, _np(m_acf), color=model_color, lw=2.0, ls="--", label=label)
     for e in extras:
         ax.plot(_np(e.get("lags", lags)), _np(e["acf"]), color=e["color"],
@@ -314,7 +315,7 @@ def draw_fpt_row(ax_hist, ax_kde, row, label="model", *, bins=60,
                      color=BENCH_FILL, alpha=0.12, lw=0.0)
         ax_hist.hist(b_fpt, bins=edges, density=True, histtype="step",
                      color=BENCH_COLOR, lw=1.7,
-                     label=_fpt_legend("benchmark (MZ)", b_fpt))
+                     label=_fpt_legend(BENCH_LABEL, b_fpt))
         if available:
             ax_hist.hist(m_fpt, bins=edges, density=True, histtype="step",
                          color=model_color, lw=2.1,
@@ -332,7 +333,7 @@ def draw_fpt_row(ax_hist, ax_kde, row, label="model", *, bins=60,
 
     # reflected-KDE panel
     ax_kde.plot(grid, reflected_kde(b_fpt, grid, bw_method), color=BENCH_COLOR,
-                lw=2.0, label=_fpt_legend("benchmark (MZ)", b_fpt))
+                lw=2.0, label=_fpt_legend(BENCH_LABEL, b_fpt))
     if available:
         ax_kde.plot(grid, reflected_kde(m_fpt, grid, bw_method),
                     color=model_color, lw=2.0, ls="--",

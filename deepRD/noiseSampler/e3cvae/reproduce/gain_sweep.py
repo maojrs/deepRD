@@ -155,7 +155,7 @@ def main():
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--n-ref", type=int, default=60)
     ap.add_argument("--select-tol", type=float, default=0.01,
-                    help="Max |dvx_std/bench - 1| for a gain to qualify (default 1%).")
+                    help="Max |dvx_std/bench - 1| for a gain to qualify (default 1%%).")
     ap.add_argument("--benchmark-dir",
                     default="/group/ag_cmb/scratch/maojrs/stochasticClosure/dimer/boxsize5/benchmark")
     ap.add_argument("--write-selected", default=None,

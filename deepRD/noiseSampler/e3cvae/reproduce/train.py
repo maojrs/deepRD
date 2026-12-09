@@ -25,6 +25,10 @@ Usage
     python -m deepRD.noiseSampler.e3cvae.reproduce.train --seed 302
     python -m deepRD.noiseSampler.e3cvae.reproduce.train --seed 302 \
         --out deepRD/noiseSampler/training/results_e3/repro_s302 --device cuda
+
+The paper's k = 10 EQ model (``models_k10/e3_s302``) is this recipe on the coarse-grained
+data: ``--dataset-dir .../bench_k10_train --total-trajectories 800`` (the training draw is
+still 200 trajectories x 500 ns).
 """
 import argparse
 from functools import partial
@@ -61,6 +65,11 @@ def parse_args():
                    help="Override config epochs (default: config value, 50).")
     p.add_argument("--n-trajectories", type=int, default=None,
                    help="Override number of training trajectories (default: 200).")
+    p.add_argument("--dataset-dir", default=None,
+                   help="Override data.dataset_dir (paper k = 10 model: bench_k10_train).")
+    p.add_argument("--total-trajectories", type=int, default=None,
+                   help="Override data.total_trajectories, the pool the training draw comes from "
+                        "(paper k = 10 model: 800).")
     p.add_argument("--device", default="cuda")
     return p.parse_args()
 
@@ -77,6 +86,10 @@ def main():
         cfg.training.epochs = a.epochs
     if a.n_trajectories is not None:
         cfg.data.train_trajectories = a.n_trajectories
+    if a.dataset_dir is not None:
+        cfg.data.dataset_dir = str(Path(a.dataset_dir)) + "/"
+    if a.total_trajectories is not None:
+        cfg.data.total_trajectories = a.total_trajectories
     cfg.paths.output_root = str(out)
     save_config(cfg, out / "config.yaml")
 
