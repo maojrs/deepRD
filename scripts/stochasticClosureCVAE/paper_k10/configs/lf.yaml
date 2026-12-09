@@ -1,0 +1,28 @@
+# LF models: CVAE_LF in the local frame, one entry per trained model (pick with --model).
+#   m1          the paper LF model: RBF bond length, STD -> DAG1, Fix A off (g = 0)
+#   m2-m6       training seeds for the scatter in the Table I footnote
+#   scalar      raw (scalar) bond length, STD -> DAG1       (conditional-mean figure)
+#   ladder_*    conditioning-ladder arms, STD only           (conditioning figure;
+#               the ladder's full arm is m1 at stage STD)
+# Fields other than dir/dagger/rollouts are deepRD.noiseSampler.cvae.lf_recipe.LFRecipe fields;
+# unlisted ones take its defaults (the values the paper models were trained with).
+model: lf
+bench_dir: ${DEEPRD_DATA}/bench_k10_train
+models_root: ${DEEPRD_DATA}/models_k10          # model <name> lives in models_root/<dir>
+rollouts_root: ${DEEPRD_DATA}/rollouts_k10      # rollout runs: rollouts_root/<rollout name>/60x10000
+rollout: {num_simulations: 60, tfinal: 10000.0, equilibration_steps: 10000}
+models:
+  m1: {dir: k10_m1, seed: 20260617, dagger_seed_base: 910000, rollouts: {DAG1: k10_DAG1_m1, STD: k10_STD_m1}}
+  m2: {dir: k10_m2, seed: 20260618, dagger_seed_base: 920000, rollouts: {DAG1: k10_DAG1_m2}}
+  m3: {dir: k10_m3, seed: 20260619, dagger_seed_base: 930000, rollouts: {DAG1: k10_DAG1_m3}}
+  m4: {dir: k10_m4, seed: 20260620, dagger_seed_base: 940000, rollouts: {DAG1: k10_DAG1_m4}}
+  m5: {dir: k10_m5, seed: 20260621, dagger_seed_base: 950000, rollouts: {DAG1: k10_DAG1_m5}}
+  m6: {dir: k10_m6, seed: 20260622, dagger_seed_base: 960000, rollouts: {DAG1: k10_DAG1_m6}}
+  scalar: {dir: scalar, cond_type: local_dqipipimririm, seed: 20260616, dagger_seed_base: 900000,
+           rollouts: {DAG1: k10_scalar_DAG1}}
+  ladder_dqipi: {dir: ablation/local_dqipi, cond_type: local_dqipi, seed: 20260616, dagger: false,
+                 rollouts: {STD: k10_abl_local_dqipi}}
+  ladder_dqipiri: {dir: ablation/local_dqipiri, cond_type: local_dqipiri, seed: 20260616, dagger: false,
+                   rollouts: {STD: k10_abl_local_dqipiri}}
+  ladder_pipimririm: {dir: ablation/local_pipimririm, cond_type: local_pipimririm, seed: 20260616,
+                      dagger: false, rollouts: {STD: k10_abl_local_pipimririm}}

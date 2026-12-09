@@ -143,16 +143,36 @@ def test_paper_configs_parse(monkeypatch):
     monkeypatch.setenv("DEEPRD_DATA", "/data")
     monkeypatch.setenv("DEEPRD_MD", "/md")
     from deepRD.noiseSampler.cvae.lf_recipe import LFRecipe
-    seeds = {}
     for f in sorted((cfg_dir / "configs").glob("*.yaml")):
-        c = C.load_config(f)
-        assert "${" not in str(c), f
-        if c.get("model") == "lf":
-            r = LFRecipe.from_dict(c["recipe"])
-            if f.stem.startswith("lf_m"):
-                seeds[f.stem] = (r.seed, r.dagger_seed_base)
+        assert "${" not in str(C.load_config(f)), f
+    lf = C.load_config(cfg_dir / "configs" / "lf.yaml")
+    seeds = {}
+    for name in lf["models"]:
+        e = C.lf_model(lf, name)
+        r = LFRecipe.from_dict(e["recipe"])
+        assert e["final_stage"] in e["rollouts"] or not e["dagger"]
+        if name.startswith("m"):
+            seeds[name] = (r.seed, r.dagger_seed_base)
     # provenance.json of models_k10/k10_m1..m6
-    assert seeds == {f"lf_m{i}": (20260616 + i, 900000 + 10000 * i) for i in range(1, 7)}
-    eq = C.load_config(cfg_dir / "configs" / "eq_s302.yaml")
+    assert seeds == {f"m{i}": (20260616 + i, 900000 + 10000 * i) for i in range(1, 7)}
+    m1 = C.lf_model(lf, "m1")
+    assert str(C.lf_stage_dir(m1)) == "/data/models_k10/k10_m1/DAG1" and m1["rollouts"]["STD"] == "k10_STD_m1"
+    ladder = C.lf_model(lf, "ladder_dqipi")      # archived STD-only models sit directly in their dir
+    assert str(C.lf_stage_dir(ladder)) == "/data/models_k10/ablation/local_dqipi"
+    eq = C.load_config(cfg_dir / "configs" / "eq.yaml")
     assert eq["gain"] == 0.75 and eq["train"]["seed"] == 302 and eq["train"]["total_trajectories"] == 800
     assert C.gain_tag(0.75) == "g075" and C.gain_tag(0.0) == "g000"
+
+
+def test_scripts_refuse_to_overwrite(tmp_path):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "_common", REPO_ROOT / "scripts" / "stochasticClosureCVAE" / "paper_k10" / "_common.py")
+    C = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(C)
+    f = tmp_path / "checkpoint.pt"
+    C.refuse_overwrite([f], overwrite=False)          # nothing there: fine
+    f.write_text("x")
+    with pytest.raises(SystemExit):
+        C.refuse_overwrite([f], overwrite=False)
+    C.refuse_overwrite([f], overwrite=True)

@@ -83,8 +83,11 @@ def model_sample_batch(model, normalizer, flat, sl, boxsize, device, Tr, Tz, n_d
 
 
 def calibrate(run_dir, max_samples=60000, n_draws=8, Tr=1.0, Tz=1.0, batch=8192,
-              sample_seed=0, device=None):
-    """Return the friction-gain dict for the model in ``run_dir``."""
+              sample_seed=0, device=None, dataset_dir=None):
+    """Return the friction-gain dict for the model in ``run_dir``.
+
+    ``dataset_dir`` replaces the training-data path stored in the run's config.yaml
+    (needed when the run directory was moved to another machine)."""
     device = device or torch.device("cpu")
     config, normalizer, model, ckpt = load_trained_model(Path(run_dir), device)
     boxsize = config.system.boxsize
@@ -92,7 +95,7 @@ def calibrate(run_dir, max_samples=60000, n_draws=8, Tr=1.0, Tz=1.0, batch=8192,
     # Held-out benchmark transitions, using the SAME split as training.
     np.random.seed(config.experiment.seed)
     torch.manual_seed(config.experiment.seed)
-    raw, _ = load_datasets(config.data.dataset_dir,
+    raw, _ = load_datasets(str(dataset_dir).rstrip("/") + "/" if dataset_dir else config.data.dataset_dir,
                            n_datasets=config.data.train_trajectories,
                            n_total=config.data.total_trajectories, trajtype="bench")
     q, v, r = extract_vars(raw)
@@ -173,11 +176,14 @@ def main():
     ap.add_argument("--batch", type=int, default=8192)
     ap.add_argument("--sample-seed", type=int, default=0)
     ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--dataset-dir", default=None,
+                    help="Training data; default: data.dataset_dir of the run's config.yaml")
     args = ap.parse_args()
 
     torch.set_num_threads(args.threads)
     gains = calibrate(args.run_dir, max_samples=args.max_samples, n_draws=args.n_draws,
-                      Tr=args.Tr, Tz=args.Tz, batch=args.batch, sample_seed=args.sample_seed)
+                      Tr=args.Tr, Tz=args.Tz, batch=args.batch, sample_seed=args.sample_seed,
+                      dataset_dir=args.dataset_dir)
 
     print(f"[calibrate] {args.run_dir}  (best_val={gains['best_val_loss']}, "
           f"N={gains['n_transitions']})")

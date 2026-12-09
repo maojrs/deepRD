@@ -2,9 +2,7 @@
 Shared fixtures for the deepRD basic-functionality suite.
 
 Everything here is CPU-only, deterministic and self-contained: no cluster
-scratch, no GPU, no campaign modules from other tests/ sub-directories. The
-only optional input is the ignored ``locked_models/`` tree, used by the
-``locked`` tier and skipped when it is missing.
+scratch, no GPU, no campaign modules from other tests/ sub-directories.
 """
 import os
 import sys
@@ -20,10 +18,6 @@ import torch
 REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
-
-LOCKED = REPO_ROOT / "locked_models"
-LF_PAPER_DIR = LOCKED / "dimer" / "cvae_lf_dag1_fixm"
-E3_PAPER_DIR = LOCKED / "dimer" / "e3_ens_e3_s302_fd_g045"
 
 # Dimer geometry shared by every dimer benchmark/CVAE/E3 script.
 BOXSIZE = 5.0
@@ -78,8 +72,3 @@ class IdentityScaler:
 @pytest.fixture
 def identity_scaler():
     return IdentityScaler()
-
-
-def require(path: Path):
-    if not path.exists():
-        pytest.skip(f"missing optional artifact: {path.relative_to(REPO_ROOT)}")

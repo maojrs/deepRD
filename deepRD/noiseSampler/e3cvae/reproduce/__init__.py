@@ -10,9 +10,8 @@ public ``deepRD`` API (no test-tree or scratch dependencies):
     gain_sweep.py       friction gains -> smallest FD gain landing dvx-std ~ 1.0
     generate_rollout.py trained model + gains + gain -> long reduced-dimer rollout
 
-``run_pipeline.py`` chains all four with the frozen ``configs/deep4.yaml`` recipe
-and the published seed (302) so a single command reproduces the paper model.
-See README.md for the exact commands.
+The paper's k = 10 EQ model (seed 302, gain 0.75) is run through these stages by
+``scripts/stochasticClosureCVAE/paper_k10/`` (see its README).
 """
 
 from .fd_sampler import E3DimerRolloutSamplerFD

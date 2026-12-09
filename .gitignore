@@ -32,13 +32,10 @@ deepRD/noiseSampler/training/results
 deepRD/noiseSampler/training/results_e3
 deepRD/noiseSampler/results/
 
-# tests/: research campaigns stay local (legacy); the unit suite and the regression
-# goldens are tracked.
+# tests/: research campaigns and the regression checks (they need the scratch data) stay
+# local; only the unit suite is tracked.
 tests/*
 !tests/unit/
-!tests/regression/
-# paper-table goldens stay local until dynCGpaper/ is released (CODE_RELEASE_SPEC.md Phase 4)
-tests/regression/goldens/paper_k10/
 
 thesis/
 thesis_legacy/

@@ -1,1 +1,1 @@
-"""Inference-time corrections applied to trained noise samplers (Fix M; Fix A follows)."""
+"""Inference-time corrections of trained noise samplers: Fix A (friction) and its gain rule."""

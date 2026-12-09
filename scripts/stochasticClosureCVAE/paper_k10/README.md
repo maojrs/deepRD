@@ -1,8 +1,9 @@
 # Paper pipeline: reduced dimer, k = 10
 
 Code that produces the models, rollouts, tables and figures of the paper (dimer, full MD at
-dt = 0.005 ns coarse-grained by 10 to the 0.05 ns reduced step). Every stage is one script
-reading one YAML config from `configs/`; the library code is in `deepRD.noiseSampler`
+dt = 0.005 ns coarse-grained by 10 to the 0.05 ns reduced step). Every stage is one script;
+the settings are in four configs (`configs/`): `data.yaml`, `lf.yaml` (all LF models, picked
+with `--model`), `eq.yaml` and `paper.yaml` (tables). The library code is in `deepRD.noiseSampler`
 (`cvae.rbf`, `cvae.lf_recipe`, `cvae.lf_rollout`, `corrections`, `data`, `diagnostics`), the
 EQ model in `deepRD.noiseSampler.e3cvae` (`reproduce/`).
 
@@ -33,15 +34,17 @@ are written next to them):
 | stage | command | where | time (measured) |
 |---|---|---|---|
 | data | `python prepare_data.py --config data.yaml` | CPU | not timed |
-| train LF | `python train.py --config lf_m1.yaml` (also `lf_m2..6`, `lf_scalar`, `lf_ablation_*`) | GPU | ~25 min STD + 25 min DAgger |
-| train EQ | `python train.py --config eq_s302.yaml` | GPU | not timed |
-| Fix A | `python calibrate.py --config eq_s302.yaml` then `python select_gain.py --config eq_s302.yaml` | CPU | not timed |
-| rollouts | `python rollout.py --config lf_m1.yaml`, `python rollout.py --config eq_s302.yaml --extra-gains` | CPU, 11 workers | not timed |
+| train LF | `python train.py --config lf.yaml --model m1` (also `m2`..`m6`, `scalar`, `ladder_*`) | GPU | ~25 min STD + 25 min DAgger |
+| train EQ | `python train.py --config eq.yaml` | GPU | not timed |
+| Fix A | `python calibrate.py --config eq.yaml` then `python select_gain.py --config eq.yaml` | CPU | not timed |
+| rollouts | `python rollout.py --config lf.yaml --model m1` (the ladder's full arm: `--stage STD`), `python rollout.py --config eq.yaml --extra-gains` | CPU, 11 workers | not timed |
 | Table I | `python compare.py --config paper.yaml` | CPU | ~15 min |
 | Table II | `python fd_balance.py --config paper.yaml` | CPU | minutes |
 | figures | `python paper/fig_results.py`, `fig_cond_ladder.py`, `fig_condmean_potential.py` | CPU | minutes each |
 
 From the archived models: rollouts (all models in `paper.yaml`), then the last three rows.
+Scripts that write models, gains or rollouts refuse to replace existing ones (the archived
+paper models live in the same folders) unless given `--overwrite`.
 
 ## What is reproducible how
 
@@ -53,9 +56,10 @@ From the archived models: rollouts (all models in `paper.yaml`), then the last t
 - **Rollouts from the archived checkpoints:** bitwise on the same platform (seeds = simulation
   number; checked on simulation 0 of the LF and EQ paper rollouts).
 - **Training:** the code path is the one that trained the paper models (bitwise-equal to the
-  original scripts on CPU, `tests/regression/check_library.py`), but GPU training is not
-  bitwise deterministic, so a retrained model is not the archived one. How much models of
-  one recipe differ is the training-seed scatter in the Table I footnote (LF seeds m1-m6).
+  original scripts on CPU; that check needs the original research code and is kept outside
+  the repository). GPU training is not bitwise deterministic, so a retrained model is not the
+  archived one; how much models of one recipe differ is the training-seed scatter in the
+  Table I footnote (LF seeds m1-m6).
 - **Data:** the archived data sets were cut on 2026-11-17 from the raw MD. Afterwards raw files
   0-99 were replaced and files 500-616 removed, so `prepare_data.py` on today's raw directory
   reproduces only the parts cut from files 100-499. Use the archived sets.

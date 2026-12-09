@@ -22,7 +22,7 @@ setup(name='deepRD',
       'deepRD.tools'
       ],
       package_data={
-      'deepRD.noiseSampler.e3cvae.reproduce': ['configs/*.yaml', 'README.md']
+      'deepRD.noiseSampler.e3cvae.reproduce': ['configs/*.yaml']
       },
       install_requires=[
       'numpy',
