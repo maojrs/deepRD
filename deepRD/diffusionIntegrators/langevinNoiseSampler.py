@@ -31,10 +31,17 @@ class langevinNoiseSampler(langevin):
         respectively.
         '''
         for part in particleList:
-            part.aux1 = np.zeros(particleList.dimension)
-            part.aux2 = np.zeros(particleList.dimension)
-            part.aux3 = np.zeros(particleList.dimension)
-            part.aux4 = np.zeros(particleList.dimension)
+            part.aux1 = np.zeros(particleList.dimension) # ri
+            part.aux2 = np.zeros(particleList.dimension) # rim 
+            part.aux4 = np.zeros(particleList.dimension) # rimm
+            part.aux5 = np.zeros(particleList.dimension) # riM
+
+            part.aux3 = np.zeros(particleList.dimension) # pim
+            part.vel1 = np.zeros(particleList.dimension) # pimm
+            part.vel2 = np.zeros(particleList.dimension) # piM
+
+            part.q1 = np.zeros(particleList.dimension) # qim 
+
         self.currentOrNext = 'next'
         self.calculateForceField(particleList)
         self.firstRun = False
@@ -62,6 +69,10 @@ class langevinNoiseSampler(langevin):
             return np.concatenate((particle.nextVelocity, particle.aux1, particle.aux2))
         elif self.conditionedOn == 'piririmrimm':
             return np.concatenate((particle.nextVelocity, particle.aux1, particle.aux2, particle.aux4))
+        elif self.conditionedOn == 'piririmrimmriM':
+            # four auxiliary lags: r^n, r^{n-1}, r^{n-2}, r^{n-3}
+            return np.concatenate((particle.nextVelocity, particle.aux1, particle.aux2,
+                                   particle.aux4, particle.aux5))
         elif self.conditionedOn == 'qipi':
             return ((particle.nextPosition, particle.nextVelocity))
         elif self.conditionedOn == 'qipiri':
@@ -103,6 +114,11 @@ class langevinNoiseSampler(langevin):
             #xi = np.sqrt(self.kBT * particle.mass * (1 - np.exp(-2 * self.Gamma * dt / particle.mass)))
             #interactionNoiseTerm = xi / particle.mass * np.random.normal(0., 1, particle.dimension)
 
+            # r-lag shift chain. Deepest lag first: aux5 must take the OLD aux4
+            # before aux4 is overwritten, exactly as langevinNoiseSamplerDimerGlobal
+            # already does. After the chain, aux1 = r^{n+1}, aux2 = r^n,
+            # aux4 = r^{n-1}, aux5 = r^{n-2}.
+            particle.aux5 = 1.0 * particle.aux4
             particle.aux4 = 1.0 * particle.aux2
             particle.aux3 = 1.0 * particle.nextVelocity
             particle.aux2 = 1.0 * particle.aux1
@@ -186,8 +202,6 @@ class langevinNoiseSamplerDimer(langevinNoiseSampler):
         self.relDistance = None # Between dimer particles
         self.axisRelVelocity = None # Along axis connecting particles
         self.centerMassVelocity = None # Divided into norm along axis and norm along perepndicular
-
-
 
     def integrateOne(self, particleList):
         ''' Integrates one time step of data-driven version of ABOBA '''
@@ -691,6 +705,9 @@ class langevinNoiseSamplerDimerGlobal(langevinNoiseSamplerDimer):
         self.relPosition = None
         self.rotatedVelocity = None
 
+        self.rel1 = np.ones(2)
+        self.axv1 = np.zeros(2)
+
     def calculateRotatedVelocity(self, particleList):
         numParticles = len(particleList)
         self.relPosition = np.zeros([numParticles,3])
@@ -745,11 +762,11 @@ class langevinNoiseSamplerDimerGlobal(langevinNoiseSamplerDimer):
         elif self.conditionedOn == 'piririm':
             return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2))
         elif self.conditionedOn == 'pidqi':
-            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, np.array([self.axisRelVelocity[index]])))
+            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, np.array([self.relDistance[index]])))
         elif self.conditionedOn == 'pidqiri':
-            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, np.array([self.axisRelVelocity[index]]), particle1.aux1, particle2.aux1))
+            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, np.array([self.relDistance[index]]), particle1.aux1, particle2.aux1))
         elif self.conditionedOn == 'pidqiririm':
-            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, np.array([self.axisRelVelocity[index]]), particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2))
+            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, np.array([self.relDistance[index]]), particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2))
         elif self.conditionedOn == 'pipim':
             return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3))
         elif self.conditionedOn == 'pipimri':
@@ -758,16 +775,28 @@ class langevinNoiseSamplerDimerGlobal(langevinNoiseSamplerDimer):
             return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2))
         elif self.conditionedOn == 'pipimririmrimm':
             return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2, particle1.aux4, particle2.aux4))
+        elif self.conditionedOn == 'pimmrimm':
+            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, particle1.vel1, particle2.vel1, particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2, particle1.aux4, particle2.aux4))
+        elif self.conditionedOn == 'piMriM':
+            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, particle1.vel1, particle2.vel1, particle1.vel2, particle2.vel2, particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2, particle1.aux4, particle2.aux4, particle1.aux5, particle2.aux5))
+        elif self.conditionedOn == 'pimmdqidpirimm':
+            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, particle1.vel1, particle2.vel1, np.array([self.relDistance[index]]), np.array([self.axisRelVelocity[index]]), particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2, particle1.aux4, particle2.aux4))
+        elif self.conditionedOn == 'piMdqidpiriM':
+            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, particle1.vel1, particle2.vel1, particle1.vel2, particle2.vel2, np.array([self.relDistance[index]]), np.array([self.axisRelVelocity[index]]), particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2, particle1.aux4, particle2.aux4, particle1.aux5, particle2.aux5))
         elif self.conditionedOn == 'pipimdqi':
-            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, np.array([self.axisRelVelocity[index]])))
+            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, np.array([self.relDistance[index]])))
         elif self.conditionedOn == 'pipimdqiri':
-            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, np.array([self.axisRelVelocity[index]]), particle1.aux1, particle2.aux1))
-        elif self.conditionedOn == 'pipimdqiririm':
-            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, np.array([self.axisRelVelocity[index]]), particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2))
+            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, np.array([self.relDistance[index]]), particle1.aux1, particle2.aux1))
         elif self.conditionedOn == 'pipimdpiririm':
+            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, np.array([self.axisRelVelocity[index]]), particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2))
+        elif self.conditionedOn == 'pipimdqiririm':
             return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, np.array([self.relDistance[index]]), particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2))
         elif self.conditionedOn == 'pipimdqidpiririm':
-            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, np.array([self.axisRelVelocity[index]]), np.array([self.relDistance[index]]), particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2))
+            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, np.array([self.relDistance[index]]), np.array([self.axisRelVelocity[index]]), particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2))
+        elif self.conditionedOn == 'e1pipimdqiririm':
+            return np.concatenate((particle1.nextPosition, particle2.nextPosition, particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, np.array([self.relDistance[index]]), particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2))
+        elif self.conditionedOn == 'pipimdidimririm':
+            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, np.array([self.relDistance[index]]), np.array([self.rel1[index]]), np.array([self.axisRelVelocity[index]]), np.array([self.axv1[index]]), particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2))
         elif self.conditionedOn == 'qipi':
             return np.concatenate((particle1.nextPosition, particle2.nextPosition, particle1.nextVelocity, particle2.nextVelocity))
         elif self.conditionedOn == 'qipiri':
@@ -782,6 +811,31 @@ class langevinNoiseSamplerDimerGlobal(langevinNoiseSamplerDimer):
             return np.concatenate((self.rotatedVelocity, particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2))
         elif self.conditionedOn=='piridqi':
             return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux1, particle2.aux1, np.array([self.relDistance[index]])))
+        # Conditionings that utilise a transformation to dimer's local system 
+        elif self.conditionedOn in ('local_dqipiri','local_dqipiwiri', 'local_abs_dqipiri', 'local_piri'):
+            return np.concatenate((particle1.nextPosition, particle2.nextPosition, particle1.nextVelocity, particle2.nextVelocity, particle1.aux1, particle2.aux1))
+        elif self.conditionedOn == 'local_dqiririm':
+            # velocity-free (E5): positions (for the frame and dx) then the two
+            # auxiliary lags. No velocity is passed -- that is the experiment.
+            return np.concatenate((particle1.nextPosition, particle2.nextPosition,
+                                   particle1.aux1, particle2.aux1,
+                                   particle1.aux2, particle2.aux2))
+        elif self.conditionedOn == 'local_dqipi':
+            return np.concatenate((particle1.nextPosition, particle2.nextPosition, particle1.nextVelocity, particle2.nextVelocity))
+        elif self.conditionedOn in ('local_pipimririm', 'inv_pipimririm', 'E3_base'):
+            return np.concatenate((particle1.nextPosition, particle2.nextPosition, particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2))
+        elif self.conditionedOn in ('local_dqipipimririm'):
+            return np.concatenate((particle1.nextPosition, particle2.nextPosition, np.array([self.relDistance[index]]), particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2))
+        elif self.conditionedOn == 'local_dqipiririm':
+            # E15: local_dqipipimririm minus the v^{n-1} block (aux3). Same
+            # element order otherwise, so the model-side branch is shared.
+            return np.concatenate((particle1.nextPosition, particle2.nextPosition, np.array([self.relDistance[index]]), particle1.nextVelocity, particle2.nextVelocity, particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2))
+        elif self.conditionedOn in ('local_dqidpipipimririm'):
+            return np.concatenate((particle1.nextPosition, particle2.nextPosition, np.array([self.relDistance[index]]), np.array([self.axisRelVelocity[index]]), particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2))
+        elif self.conditionedOn in ('local_dqidpipimmrimm'):
+            return np.concatenate((particle1.nextPosition, particle2.nextPosition, np.array([self.relDistance[index]]), np.array([self.axisRelVelocity[index]]), particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, particle1.vel1, particle2.vel1, particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2, particle1.aux4, particle2.aux4))
+        elif self.conditionedOn == 'relcom_pipimdqiririm':
+            return np.concatenate((particle1.nextVelocity, particle2.nextVelocity, particle1.aux3, particle2.aux3, np.array([self.relDistance[index]]), particle1.aux1, particle2.aux1, particle1.aux2, particle2.aux2))
         else:
             sys.stdout.write("Unknown conditioned variables, check getConditionedVars in langevinNoiseSampler.\r")
 
@@ -820,24 +874,42 @@ class langevinNoiseSamplerDimerGlobal(langevinNoiseSamplerDimer):
             # Rotate back riplus if needed
             interactionNoiseTerm1 = interactionNoiseTerm[0:3]
             interactionNoiseTerm2 = interactionNoiseTerm[3:6]
-            #interactionNoiseTerm1 = trajectoryTools.rotateVecInverse(self.relPosition[2*i], rotatedInteractionNoiseTerm[0:3])
-            #interactionNoiseTerm2 = trajectoryTools.rotateVecInverse(self.relPosition[2*i], rotatedInteractionNoiseTerm[3:6])
+
 
             ## For testing and consistency.
             #xi = np.sqrt(self.kBT * particle.mass * (1 - np.exp(-2 * self.Gamma * dt / particle.mass)))
             #interactionNoiseTerm = xi / particle.mass * np.random.normal(0., 1, particle.dimension)
 
-            # Additional r^(n-2) term
+            # relative dist and velocity 
+            self.rel1 = self.relDistance
+            self.axv1 = self.axisRelVelocity
+
+            # r terms update
+            particleList[2*i].aux5 = 1.0 * particleList[2*i].aux4
+            particleList[2*i+1].aux5 = 1.0 * particleList[2*i+1].aux4
+
             particleList[2*i].aux4 = 1.0 * particleList[2*i].aux2
             particleList[2*i+1].aux4 = 1.0 * particleList[2*i+1].aux2
+
+            particleList[2*i].aux2 = 1.0 * particleList[2*i].aux1
+            particleList[2*i+1].aux2 = 1.0 * particleList[2*i+1].aux1
+
+            particleList[2*i].aux1 = interactionNoiseTerm1
+            particleList[2*i+1].aux1 = interactionNoiseTerm2
+
+            # Velocity terms update
+            particleList[2 * i].vel2 = 1.0 * particleList[2*i].vel1
+            particleList[2 * i + 1].vel2 = 1.0 * particleList[2*i+1].vel1
+
+            particleList[2 * i].vel1 = 1.0 * particleList[2*i].aux3
+            particleList[2 * i + 1].vel1 = 1.0 * particleList[2*i+1].aux3
 
             particleList[2 * i].aux3 = 1.0 * particleList[2*i].nextVelocity
             particleList[2 * i + 1].aux3 = 1.0 * particleList[2*i+1].nextVelocity
 
-            particleList[2*i].aux2 = 1.0 * particleList[2*i].aux1
-            particleList[2*i+1].aux2 = 1.0 * particleList[2*i+1].aux1
-            particleList[2*i].aux1 = interactionNoiseTerm1
-            particleList[2*i+1].aux1 = interactionNoiseTerm2
+            # Positions terms update
+            #particleList[2*i].q1 = 1.0 * particleList[2*i].nextPosition
+            #particleList[2*i+1].q1 = 1.0 * particleList[2*i+1].nextPosition
 
             particleList[2*i].nextVelocity = frictionForceTerm1 + interactionNoiseTerm1
             particleList[2*i+1].nextVelocity = frictionForceTerm2 + interactionNoiseTerm2

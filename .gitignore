@@ -4,3 +4,61 @@
 
 # Model checkpoints (keep outside repo)
 deepRD/noiseSampler/Diffusion_checkpoints/
+
+# editor and agent state
+.vscode/
+.agents/
+.codex/
+.claude/
+build/
+deepRD.egg-info/
+dist/
+**/dev/
+**/.ipynb_checkpoints/
+notebooks/
+**__pycache__**
+notebooks/stochasticClosure/
+notebooks/overdampedLangevin/
+notebooks/openSystems/
+notebooks/langevin.ipynb
+notebooks/langevinNoiseSampler.ipynb
+notebooks/openSystems/classic_smoluchowski.ipynb
+notebooks/openSystems/plotSmoluchowski.ipynb
+notebooks/overdampedLangevin.ipynb
+misc/
+output.png
+# local checkpoint symlinks (the folder itself holds tracked upstream training code)
+deepRD/noiseSampler/training/results
+deepRD/noiseSampler/training/results_e3
+deepRD/noiseSampler/results/
+
+# tests/: research campaigns and the regression checks (they need the scratch data) stay
+# local; only the unit suite is tracked.
+tests/*
+!tests/unit/
+
+thesis/
+thesis_legacy/
+kb/
+dynCGpaper/
+locked_models/
+*.pdf
+
+# LaTeX build artifacts
+*.aux
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+
+AGENTS.md
+CLAUDE.md
+PROJECT_CONTEXT.md
+PROJECT_TODOS.md

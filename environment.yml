@@ -1,0 +1,21 @@
+# Environment the paper models were trained and evaluated in (2026-11/12).
+#   conda env create -f environment.yml && conda activate deeprd && pip install -e ".[nn]"
+# torch 2.5.1 was built for CUDA 12.1; use the CPU build if no GPU is available.
+name: deeprd
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy=2.4.2
+  - scipy=1.17.0
+  - h5py=3.15.1
+  - matplotlib=3.10.8
+  - joblib=1.5.3
+  - scikit-learn=1.8.0
+  - pyyaml=6.0.3
+  - tqdm=4.67.3
+  - pytest
+  - pip
+  - pip:
+      - torch==2.5.1
+      - e3nn==0.6.0
