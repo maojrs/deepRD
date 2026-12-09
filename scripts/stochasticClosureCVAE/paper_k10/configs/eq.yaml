@@ -12,7 +12,8 @@ gain_rule:                      # deepRD.noiseSampler.corrections.gain_selection
   tol: 0.01
   coarse: {gain_list: [0.0, 0.2, 0.3, 0.4, 0.45, 0.5, 0.6, 0.7, 0.8], num_sims: 20, tfinal: 300.0, equil: 2500, n_ref: 60}
   fine: {width: 0.2, step: 0.05, num_sims: 33, tfinal: 1000.0, equil: 2500, n_ref: 200}
-gain: 0.75                      # selected (stage 1: 0.60; stage 2 over 0.60-0.80: 0.75)
+# selected gain: stage 1 0.60, stage 2 (0.60-0.80) 0.75; select_gain.py writes it to
+# <out>/selected_gain_fine.txt, which rollout.py reads
 rollout:
   root: ${DEEPRD_DATA}/rollouts_k10
   name: k10_e3_s302_fd_g{gain:03d}  # gain in hundredths

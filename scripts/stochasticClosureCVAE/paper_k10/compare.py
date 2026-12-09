@@ -43,12 +43,19 @@ def main():
     (out / "compare_paper_k10.json").write_text(json.dumps(result, indent=1))
     text = format_table(result)
     (out / "compare_paper_k10.txt").write_text(text)
-    t1 = table1(result["models"], c["table1"])
-    (out / "table1.txt").write_text(t1)
-    print(text + "\n" + t1)
+    print(text)
+    missing = [label for label in c["table1"].values() if label not in result["models"]]
+    if missing:
+        print(f"table1.txt not written, no rollout for: {', '.join(missing)}")
+    else:
+        t1 = table1(result["models"], c["table1"])
+        (out / "table1.txt").write_text(t1)
+        print(t1)
     sd = result["lf_seed_sd"]
     if sd:
-        print(f"Table I footnote, LF training-seed sd: CO {sd['mu_CO']:.1f} ns, OC {sd['mu_OC']:.1f} ns")
+        n = sum(label.startswith("LF ") for label in result["models"])
+        print(f"Table I footnote, LF training-seed sd over {n} seeds: CO {sd['mu_CO']:.1f} ns, "
+              f"OC {sd['mu_OC']:.1f} ns")
 
 
 if __name__ == "__main__":

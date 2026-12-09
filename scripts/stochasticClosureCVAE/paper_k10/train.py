@@ -38,7 +38,11 @@ def main():
                  provenance={"config": str(a.config), "model": a.model})
     elif c["model"] == "eq":
         t = c["train"]
-        refuse_overwrite([Path(c["out"]) / "checkpoint.pt"], a.overwrite)
+        out = Path(c["out"])
+        refuse_overwrite([out / "checkpoint.pt"], a.overwrite)
+        for f in ("checkpoint.pt", "final.pt", "fd_gains.json", "gain_selection.json",
+                  "selected_gain.txt", "selected_gain_fine.txt"):     # nothing of the old model survives
+            (out / f).unlink(missing_ok=True)
         subprocess.run([sys.executable, "-m", "deepRD.noiseSampler.e3cvae.reproduce.train", "--seed", str(t["seed"]),
                         "--out", c["out"], "--dataset-dir", t["dataset_dir"],
                         "--total-trajectories", str(t["total_trajectories"]), "--device", t.get("device", "cuda")],

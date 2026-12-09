@@ -95,12 +95,12 @@ def generate(checkpoint, sim_dir, parameters, num_simulations=60, tfinal=10000.0
     checkpoint, sim_dir = Path(checkpoint), Path(sim_dir)
     if not checkpoint.exists():
         raise FileNotFoundError(checkpoint)
+    gains = json.loads(Path(gains_path).read_text()) if gains_path else None   # before touching sim_dir
     if sim_dir.exists():
         if not overwrite:
             raise FileExistsError(f"{sim_dir} exists; pass overwrite=True")
         shutil.rmtree(sim_dir)
     sim_dir.mkdir(parents=True)
-    gains = json.loads(Path(gains_path).read_text()) if gains_path else None
     analysisTools.writeParameters(str(sim_dir / "parameters"), {
         "numFiles": num_simulations, "dt": parameters["dt"], "Gamma": parameters["Gamma"],
         "KbT": parameters["KbT"], "mass": parameters["mass"], "tfinal": tfinal, "stride": STRIDE,

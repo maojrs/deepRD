@@ -43,8 +43,10 @@ are written next to them):
 | figures | `python paper/fig_results.py`, `fig_cond_ladder.py`, `fig_condmean_potential.py` | CPU | minutes each |
 
 From the archived models: rollouts (all models in `paper.yaml`), then the last three rows.
-Scripts that write models, gains or rollouts refuse to replace existing ones (the archived
-paper models live in the same folders) unless given `--overwrite`.
+Scripts that write models or gains refuse to replace existing ones (the archived paper models
+live in the same folders) unless given `--overwrite`; `rollout.py` skips finished rollouts, so
+`--extra-gains` adds only the missing ones. EQ rolls out at the gain `select_gain.py` wrote to
+`selected_gain_fine.txt` (0.75 for the archived model); `--gain` overrides it.
 
 ## What is reproducible how
 
@@ -85,6 +87,6 @@ reference: the same scoring files uncut (2400 ns), core-set entry-to-arrival, ma
 - LF seed: m1 is the paper model; m1-m6 give the seed scatter.
 - Fix-A gain: smallest gain with |sigma(dvx)/benchmark - 1| <= 1 %, two stages (coarse grid 0-0.8,
   20 x 300 ns; fine grid [g1, g1 + 0.2], 33 x 1000 ns). EQ: 0.60 -> 0.75. The paper keeps LF
-  at g = 0.
+  at g = 0, so `select_gain.py` runs for EQ only.
 - FPTs: core-set entry-to-arrival, margin 0.3, rollouts cut into 2400 ns segments vs the uncut
   benchmark reference.

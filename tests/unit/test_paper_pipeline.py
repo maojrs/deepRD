@@ -160,7 +160,7 @@ def test_paper_configs_parse(monkeypatch):
     ladder = C.lf_model(lf, "ladder_dqipi")      # archived STD-only models sit directly in their dir
     assert str(C.lf_stage_dir(ladder)) == "/data/models_k10/ablation/local_dqipi"
     eq = C.load_config(cfg_dir / "configs" / "eq.yaml")
-    assert eq["gain"] == 0.75 and eq["train"]["seed"] == 302 and eq["train"]["total_trajectories"] == 800
+    assert eq["train"]["seed"] == 302 and eq["train"]["total_trajectories"] == 800
     assert C.gain_tag(0.75) == "g075" and C.gain_tag(0.0) == "g000"
 
 
@@ -176,3 +176,11 @@ def test_scripts_refuse_to_overwrite(tmp_path):
     with pytest.raises(SystemExit):
         C.refuse_overwrite([f], overwrite=False)
     C.refuse_overwrite([f], overwrite=True)
+    run = tmp_path / "60x10000"
+    assert C.rollout_todo(run, overwrite=False)       # no rollout yet: run it
+    run.mkdir()
+    with pytest.raises(SystemExit):                   # unfinished (no DONE): stop
+        C.rollout_todo(run, overwrite=False)
+    (run / "DONE").touch()
+    assert not C.rollout_todo(run, overwrite=False)   # finished: skip
+    assert C.rollout_todo(run, overwrite=True)

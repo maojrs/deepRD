@@ -65,6 +65,18 @@ def refuse_overwrite(paths, overwrite):
         raise SystemExit("refusing to overwrite (pass --overwrite to replace):\n  " + "\n  ".join(existing))
 
 
+def rollout_todo(run_dir, overwrite):
+    """True if the rollout in run_dir should be generated. A finished one (DONE) is skipped
+    unless --overwrite; an unfinished one (folder without DONE) stops the script."""
+    run_dir = Path(run_dir)
+    if overwrite or not run_dir.exists():
+        return True
+    if (run_dir / "DONE").exists():
+        print(f"{run_dir}: done, skipping (pass --overwrite to redo it)")
+        return False
+    raise SystemExit(f"{run_dir} exists but has no DONE (an unfinished run): delete it or pass --overwrite")
+
+
 def gain_tag(g):
     """0.75 -> 'g075' (hundredths, as in the archived rollout names)."""
     return f"g{int(round(float(g) * 100)):03d}"

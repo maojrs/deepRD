@@ -23,13 +23,21 @@ def main():
     c = load_config(a.config)
     out = Path(a.out or c["out"])
     out.mkdir(parents=True, exist_ok=True)
+    comp_path = out / "compare_paper_k10.json"
+    if not comp_path.exists():
+        raise SystemExit(f"{comp_path} missing: run compare.py first")
+    comp = json.loads(comp_path.read_text())["models"]
+    missing = [label for label in c["table2"].values() if label not in comp]
+    if missing:
+        raise SystemExit(f"{comp_path} has no {', '.join(missing)}: roll them out and rerun compare.py")
     res = {}
     for label, (pattern, nfiles) in c["fd_balance"].items():
         files = sorted(glob.glob(pattern))[:nfiles]
+        if len(files) < nfiles:
+            raise SystemExit(f"{label}: {len(files)} of {nfiles} files found ({pattern})")
         res[label] = F.analyse(files)
         print(f"{label}: {len(files)} files, residual check {res[label]['check']}", flush=True)
     (out / "fd_balance.json").write_text(json.dumps(res, indent=1, default=float))
-    comp = json.loads((out / "compare_paper_k10.json").read_text())["models"]
     L = [f"{'Model':12s} {'sigma_r+':>9s} {'b+':>6s} {'T_pred':>7s} {'sigma(dvx)':>11s}   (ratios to the benchmark)"]
     for label, cmp_label in c["table2"].items():
         r = F.ratios(res[label], res["bench"], "com")
