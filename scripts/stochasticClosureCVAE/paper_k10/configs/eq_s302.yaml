@@ -1,0 +1,23 @@
+# EQ model (the paper model): E3DimerCVAE, deep4 recipe (e3cvae/reproduce/configs/deep4.yaml),
+# seed 302, trained on the k = 10 data; Fix A with the gain selected by the two-stage rule.
+model: eq
+train:
+  seed: 302
+  dataset_dir: ${DEEPRD_DATA}/bench_k10_train
+  total_trajectories: 800       # pool of the 200-trajectory training draw
+  device: cuda
+out: ${DEEPRD_DATA}/models_k10/e3_s302
+gain_rule:                      # deepRD.noiseSampler.corrections.gain_selection.two_stage
+  benchmark_dir: ${DEEPRD_DATA}/bench_k10_train
+  tol: 0.01
+  coarse: {gain_list: [0.0, 0.2, 0.3, 0.4, 0.45, 0.5, 0.6, 0.7, 0.8], num_sims: 20, tfinal: 300.0, equil: 2500, n_ref: 60}
+  fine: {width: 0.2, step: 0.05, num_sims: 33, tfinal: 1000.0, equil: 2500, n_ref: 200}
+gain: 0.75                      # selected (stage 1: 0.60; stage 2 over 0.60-0.80: 0.75)
+rollout:
+  root: ${DEEPRD_DATA}/rollouts_k10
+  name: k10_e3_s302_fd_g{gain:03d}  # gain in hundredths
+  run: 60x10000
+  num_simulations: 60
+  tfinal: 10000.0
+  equilibration_steps: 10000
+  extra_gains: [0.0, 0.6]       # comparison rollouts (Table II: g = 0; compare: g = 0.60)

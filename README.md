@@ -68,6 +68,19 @@ deepRD/
 └── scripts/                   # Data generation and benchmarks
 ```
 
+## Reproducing the stochastic-closure paper (dimer, k = 10)
+
+The reduced-dimer models of the paper (LF: local-frame cVAE with RBF bond length, trained with
+one DAgger iteration; EQ: SO(3)-equivariant cVAE with the friction correction Fix A) are built,
+rolled out and evaluated by `scripts/stochasticClosureCVAE/paper_k10/` (one script per stage,
+one config per model); the figures are made by `paper/`. Setup, data layout and what is
+reproducible are described in `scripts/stochasticClosureCVAE/paper_k10/README.md`.
+
+```bash
+conda env create -f environment.yml && conda activate deeprd && pip install -e ".[nn]"
+python -m pytest tests/unit
+```
+
 ## Examples
 
 The `notebooks/` folder contains worked examples:

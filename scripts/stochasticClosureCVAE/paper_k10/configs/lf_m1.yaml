@@ -1,0 +1,16 @@
+# LF model, seed m1  (the paper model): CVAE_LF_RBF (local frame, 16-RBF bond length), STD -> DAG1.
+# Seeds m1-m6 give the training-seed scatter in the Table I footnote.
+model: lf
+recipe:                        # deepRD.noiseSampler.cvae.lf_recipe.LFRecipe; unlisted fields = defaults
+  bench_dir: ${DEEPRD_DATA}/bench_k10_train
+  seed: 20260617
+  dagger_seed_base: 910000
+out: ${DEEPRD_DATA}/models_k10/k10_m1        # STD/ and DAG1/
+work: ${DEEPRD_DATA}/models_k10/k10_m1/dagger_work
+stage: DAG1                    # the stage that is rolled out
+gain: 0.0                      # Fix A off: the paper keeps LF at g = 0
+rollout:
+  out: ${DEEPRD_DATA}/rollouts_k10/k10_DAG1_m1/60x10000
+  num_simulations: 60
+  tfinal: 10000.0
+  equilibration_steps: 10000

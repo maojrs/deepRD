@@ -24,7 +24,7 @@ def _tracked(pattern):
 
 
 PACKAGE_FILES = _tracked("deepRD/*.py")
-SCRIPT_FILES = _tracked("scripts/*.py")
+SCRIPT_FILES = _tracked("scripts/*.py") + _tracked("paper/*.py")
 
 KNOWN_IMPORT_FAILURES = {}
 
@@ -58,7 +58,8 @@ def test_required_dependencies_importable():
 def test_setup_py_lists_model_subpackages():
     text = (REPO_ROOT / "setup.py").read_text()
     for pkg in ("deepRD.noiseSampler.cvae", "deepRD.noiseSampler.e3cvae",
-                "deepRD.noiseSampler.diagnostics", "deepRD.noiseSampler.corrections"):
+                "deepRD.noiseSampler.diagnostics", "deepRD.noiseSampler.corrections",
+                "deepRD.noiseSampler.data"):
         assert pkg in text
 
 
@@ -68,6 +69,7 @@ CLI_OK = [
     "deepRD/noiseSampler/e3cvae/diagnostics.py",
     "deepRD/noiseSampler/e3cvae/train_dimer.py",
     "deepRD/noiseSampler/e3cvae/reproduce/calibrate_gains.py",
+    "deepRD/noiseSampler/e3cvae/reproduce/gain_sweep.py",
     "deepRD/noiseSampler/e3cvae/reproduce/generate_rollout.py",
     "deepRD/noiseSampler/e3cvae/reproduce/run_pipeline.py",
     "deepRD/noiseSampler/e3cvae/reproduce/train.py",
@@ -78,11 +80,18 @@ CLI_OK = [
     "scripts/stochasticClosureCVAE/dimer/benchmarkReducedDimerE3Gen.py",
     "scripts/stochasticClosureCVAE/dimer/dimerDiagnosticsComparison.py",
     "scripts/stochasticClosureCVAE/dimer/dimerRolloutDiagnostics.py",
+    "scripts/stochasticClosureCVAE/paper_k10/prepare_data.py",
+    "scripts/stochasticClosureCVAE/paper_k10/train.py",
+    "scripts/stochasticClosureCVAE/paper_k10/calibrate.py",
+    "scripts/stochasticClosureCVAE/paper_k10/select_gain.py",
+    "scripts/stochasticClosureCVAE/paper_k10/rollout.py",
+    "scripts/stochasticClosureCVAE/paper_k10/compare.py",
+    "scripts/stochasticClosureCVAE/paper_k10/fd_balance.py",
+    "paper/fig_results.py",
+    "paper/fig_cond_ladder.py",
+    "paper/fig_condmean_potential.py",
 ]
-CLI_KNOWN_BROKEN = {
-    "deepRD/noiseSampler/e3cvae/reproduce/gain_sweep.py":
-        "argparse help string contains a bare '1%' -> ValueError on --help",
-}
+CLI_KNOWN_BROKEN = {}
 
 
 def _run_help(path):
@@ -104,7 +113,8 @@ def test_cli_help(path):
 
 
 @pytest.mark.cli
-@pytest.mark.parametrize("path", sorted(CLI_KNOWN_BROKEN))
+@pytest.mark.skipif(not CLI_KNOWN_BROKEN, reason="no known-broken CLI")
+@pytest.mark.parametrize("path", sorted(CLI_KNOWN_BROKEN) or [None])
 def test_cli_help_known_broken(path):
     """Documents the defect: flips to XPASS-strict failure once fixed."""
     res = _run_help(path)
