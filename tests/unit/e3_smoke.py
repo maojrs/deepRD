@@ -6,8 +6,8 @@ in the installed package). Not collected by pytest: the file name has no test_ p
 import torch
 from e3nn import o3
 
-from deepRD.noiseSampler.e3cvae.losses import e3_cvae_axial_loss
-from deepRD.noiseSampler.e3cvae.tools import append_z_to_decoder_features, build_dimer_graph_batch, rotate_batch_vectors
+from deepRD.noiseSampler.cvaeModels.e3cvae.losses import e3_cvae_axial_loss
+from deepRD.noiseSampler.cvaeModels.e3cvae.tools import append_z_to_decoder_features, build_dimer_graph_batch, rotate_batch_vectors
 
 
 def make_random_dimer_batch(batch_size=4, device="cpu", dtype=torch.float32):

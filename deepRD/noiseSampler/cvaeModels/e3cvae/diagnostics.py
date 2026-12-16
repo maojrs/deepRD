@@ -1,4 +1,3 @@
-import argparse
 import json
 import random
 from functools import partial
@@ -12,18 +11,18 @@ import deepRD
 import deepRD.tools.analysisTools as analysisTools
 import deepRD.tools.trajectoryTools as trajectoryTools
 from deepRD.diffusionIntegrators import langevinNoiseSamplerDimerGlobal
-from deepRD.noiseSampler.cvae.config import build_model_from_config_e3, load_config
-from deepRD.noiseSampler.cvae.datasets import extract_vars, load_datasets
-from deepRD.noiseSampler.e3cvae.losses import e3_cvae_axial_loss, e3_cvae_isotropic_loss
-from deepRD.noiseSampler.e3cvae.normalization import E3VectorNormalizer
-from deepRD.noiseSampler.e3cvae.tools import (
+from deepRD.noiseSampler.cvaeModels.cvae.config import build_model_from_config_e3, load_config
+from deepRD.noiseSampler.cvaeModels.cvae.datasets import extract_vars, load_datasets
+from deepRD.noiseSampler.cvaeModels.e3cvae.losses import e3_cvae_axial_loss, e3_cvae_isotropic_loss
+from deepRD.noiseSampler.cvaeModels.e3cvae.normalization import E3VectorNormalizer
+from deepRD.noiseSampler.cvaeModels.e3cvae.tools import (
     DimerE3Dataset,
     append_z_to_decoder_features,
     build_dimer_graph_batch,
     collate_dimer_e3_graphs,
     construct_dqpipimririm_tensors,
 )
-from deepRD.noiseSampler.e3cvae.training import move_graph_batch_to_device
+from deepRD.noiseSampler.cvaeModels.e3cvae.training import move_graph_batch_to_device
 from deepRD.potentials import pairBistable
 
 
@@ -654,71 +653,3 @@ def write_report(path: Path, one_step: dict, rollout: dict | None, checkpoint: d
         if rollout.get("failures"):
             lines.append(f"failures: {rollout['failures']}")
     path.write_text("\n".join(lines) + "\n")
-
-
-def parse_args():
-    parser = argparse.ArgumentParser(description="Run E3DimerCVAE one-step and short-rollout diagnostics.")
-    parser.add_argument("--run-dir", required=True)
-    parser.add_argument("--output-dir", default=None)
-    parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
-    parser.add_argument("--batch-size", type=int, default=4096)
-    parser.add_argument("--max-samples", type=int, default=0, help="0 means all validation samples.")
-    parser.add_argument("--rollout", action="store_true")
-    parser.add_argument("--rollout-sims", type=int, default=4)
-    parser.add_argument("--rollout-steps", type=int, default=1000)
-    parser.add_argument("--rollout-max-lag", type=int, default=120)
-    return parser.parse_args()
-
-
-def main():
-    args = parse_args()
-    run_dir = Path(args.run_dir)
-    output_dir = Path(args.output_dir) if args.output_dir else run_dir / "diagnostics_e3"
-    output_dir.mkdir(parents=True, exist_ok=True)
-    device = torch.device(args.device)
-
-    config, normalizer, model, checkpoint = load_trained_model(run_dir, device)
-    val_structured = load_validation_structured(config, normalizer)
-    val_structured = subsample_structured(val_structured, args.max_samples, config.experiment.seed + 99)
-    val_ds = DimerE3Dataset(val_structured, flatten=(val_structured["q1"].ndim == 3))
-    loader = DataLoader(
-        val_ds,
-        batch_size=args.batch_size,
-        shuffle=False,
-        collate_fn=partial(collate_dimer_e3_graphs, boxsize=config.system.boxsize),
-    )
-
-    one_step = one_step_diagnostics(model, loader, normalizer, device)
-    rollout = None
-    if args.rollout:
-        rollout = rollout_diagnostics(
-            model,
-            normalizer,
-            config,
-            device,
-            n_sims=args.rollout_sims,
-            n_steps=args.rollout_steps,
-            max_lag=args.rollout_max_lag,
-        )
-
-    result = {
-        "run_dir": str(run_dir),
-        "device": str(device),
-        "checkpoint": {
-            "epoch": checkpoint.get("epoch"),
-            "best_val_loss": checkpoint.get("best_val_loss"),
-            "beta": checkpoint.get("beta"),
-        },
-        "one_step": one_step,
-        "rollout": rollout,
-    }
-    with (output_dir / "diagnostics.json").open("w") as f:
-        json.dump(result, f, indent=2, sort_keys=True)
-    write_report(output_dir / "summary.txt", one_step, rollout, checkpoint)
-
-    print((output_dir / "summary.txt").read_text())
-    print(f"Wrote diagnostics to {output_dir}")
-
-
-if __name__ == "__main__":
-    main()

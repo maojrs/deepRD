@@ -25,7 +25,7 @@ import deepRD
 import deepRD.tools.analysisTools as analysisTools
 import deepRD.tools.trajectoryTools as trajectoryTools
 from deepRD.diffusionIntegrators import langevinNoiseSamplerDimerGlobal
-from deepRD.noiseSampler.cvae.rbf import RAW_MINUS_DX, RBF_COND_TYPE, load_lf_rbf
+from deepRD.noiseSampler.cvaeModels.cvae.rbf import RAW_MINUS_DX, RBF_COND_TYPE, load_lf_rbf
 from deepRD.noiseSampler.cvaeSampler import CVAE_LF
 from deepRD.potentials import pairBistable
 
@@ -55,7 +55,7 @@ def make_sampler(checkpoint, hidden=(256, 256), zdim=3, gains=None, gain=0.0, co
         return load_lf_rbf(checkpoint, zdim=zdim, hidden=hidden, cond_type=cond_type, cls=CVAE_LF)
     if gains is None or float(gain) == 0.0:
         return load_lf_rbf(checkpoint, zdim=zdim, hidden=hidden)
-    from deepRD.noiseSampler.corrections.friction import load_lf_fd
+    from deepRD.noiseSampler.cvaeModels.corrections.friction import load_lf_fd
     return load_lf_fd(Path(checkpoint).parent if Path(checkpoint).suffix == ".pt" else checkpoint,
                       gains, gain, zdim=zdim, hidden=hidden)
 

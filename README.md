@@ -8,7 +8,7 @@ deepRD is a Python package for simulating molecular dynamics and stochastic reac
 
 The core of deepRD's data-driven modeling lives in `deepRD.noiseSampler`:
 
-- **`cvaeSampler`**: a conditional variational autoencoder that learns the distribution of the noise term conditioned on the particle state (e.g. velocity and previous noise values), for bistable and dimer systems.
+- **`cvaeSampler`**: a conditional variational autoencoder that learns the distribution of the noise term conditioned on the particle state (e.g. velocity and previous noise values), for bistable and dimer systems. The models behind it (local-frame and E(3)-equivariant CVAEs, the friction correction, data preparation and rollout diagnostics) are in `deepRD/noiseSampler/cvaeModels/`, described in its `cvaeModels.md`.
 - **`diffusionSampler`**: a conditional diffusion model with adaptive layer norm (AdaLN) blocks, supporting several conditioning schemes on velocities, relative positions and noise history.
 - **`binning`**: a non-parametric baseline that samples from binned trajectory data.
 

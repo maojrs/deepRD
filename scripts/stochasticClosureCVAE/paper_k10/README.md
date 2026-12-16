@@ -5,11 +5,11 @@ Jakub Tarka, Yuhe Bai and Mauricio J. del Razo.
 
 Code that produces the models, rollouts, tables and figures of the paper (dimer, full MD at
 dt = 0.005 ns coarse-grained by 10 to the 0.05 ns reduced step). Every stage is one script
-(the figure scripts are in `plotting/`);
-the settings are in four configs (`configs/`): `data.yaml`, `lf.yaml` (all LF models, picked
-with `--model`), `eq.yaml` and `paper.yaml` (tables). The library code is in `deepRD.noiseSampler`
-(`cvae.rbf`, `cvae.lf_recipe`, `cvae.lf_rollout`, `corrections`, `data`, `diagnostics`), the
-EQ model in `deepRD.noiseSampler.e3cvae` (`reproduce/`).
+here; `pipeline/` holds the training, rollout and gain-selection functions they call and
+`plotting/` the figure scripts. The settings are in `configs/`: `data.yaml`, `lf.yaml` (all LF
+models, picked with `--model`), `eq.yaml` (with the `deep4.yaml` training recipe) and
+`paper.yaml` (tables). The models, Fix A, data preparation and diagnostics are library code in
+`deepRD/noiseSampler/cvaeModels/` (see its `cvaeModels.md`).
 
 ## Setup
 

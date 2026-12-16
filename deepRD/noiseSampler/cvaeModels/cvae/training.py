@@ -3,7 +3,7 @@ import copy
 from tqdm import tqdm
 from torch import nn
 import torch.optim as optim
-from deepRD.noiseSampler.cvae.losses import elbo_loss, reweight_losses
+from deepRD.noiseSampler.cvaeModels.cvae.losses import elbo_loss, reweight_losses
 
 
 """
@@ -308,7 +308,7 @@ def _step_cvae(model, batch, beta, device, free_bits=0.0):
     Forward + loss for standard CVAE (Gaussian decoder).
     Returns (loss, {"nll": scalar_tensor, "kl": scalar_tensor}).
     """
-    from deepRD.noiseSampler.cvae.losses import elbo_loss
+    from deepRD.noiseSampler.cvaeModels.cvae.losses import elbo_loss
     r_next, c, w, _ = _unpack_batch(batch, device)
     r_next = flatten_batch_time(r_next)
     c      = flatten_batch_time(c)

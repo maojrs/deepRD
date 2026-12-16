@@ -32,7 +32,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.stats import gaussian_kde, ks_2samp, wasserstein_distance
 
-from deepRD.noiseSampler.diagnostics.rollout_diags import (
+from deepRD.noiseSampler.cvaeModels.diagnostics.rollout_diags import (
     acf_tensor,
     compute_dx_dvx,
     find_fpt_file,

@@ -1,14 +1,12 @@
 """Train one paper model.
 
     python train.py --config lf.yaml --model m1     # LF: STD -> DAG1 (GPU if available)
-    python train.py --config eq.yaml                # EQ: e3cvae/reproduce/train.py, deep4 recipe
+    python train.py --config eq.yaml                # EQ: pipeline/eq_train.py, deep4 recipe
 
 Refuses to write over an existing model (e.g. the archived paper models) unless --overwrite.
 GPU training is not bitwise reproducible; the archived checkpoints are the paper models.
 """
 import argparse
-import subprocess
-import sys
 from pathlib import Path
 
 from _common import lf_model, lf_stage_dir, load_config, refuse_overwrite
@@ -23,7 +21,7 @@ def main():
     a = ap.parse_args()
     c = load_config(a.config)
     if c["model"] == "lf":
-        from deepRD.noiseSampler.cvae.lf_recipe import LFRecipe, train_lf, train_std
+        from pipeline.lf_train import LFRecipe, train_lf, train_std
         e = lf_model(c, a.model)
         recipe = LFRecipe.from_dict(e["recipe"])
         if not e["dagger"]:
@@ -43,10 +41,9 @@ def main():
         for f in ("checkpoint.pt", "final.pt", "fd_gains.json", "gain_selection.json",
                   "selected_gain.txt", "selected_gain_fine.txt"):     # nothing of the old model survives
             (out / f).unlink(missing_ok=True)
-        subprocess.run([sys.executable, "-m", "deepRD.noiseSampler.e3cvae.reproduce.train", "--seed", str(t["seed"]),
-                        "--out", c["out"], "--dataset-dir", t["dataset_dir"],
-                        "--total-trajectories", str(t["total_trajectories"]), "--device", t.get("device", "cuda")],
-                       check=True)
+        from pipeline.eq_train import train_eq
+        train_eq(t["seed"], out, dataset_dir=t["dataset_dir"], total_trajectories=t["total_trajectories"],
+                 device=t.get("device", "cuda"))
     else:
         raise SystemExit(f"unknown model {c['model']!r}")
 

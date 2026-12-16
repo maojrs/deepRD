@@ -16,7 +16,7 @@ import numpy as np  # noqa: E402
 
 import data as D  # noqa: E402
 import style as S  # noqa: E402
-from deepRD.noiseSampler.diagnostics import plots_dimer as pdz  # noqa: E402
+from deepRD.noiseSampler.cvaeModels.diagnostics import plots_dimer as pdz  # noqa: E402
 
 LF_ROLLOUT, EQ_ROLLOUT, EQ_G0_ROLLOUT = "k10_DAG1_m1", "k10_e3_s302_fd_g075", "k10_e3_s302_fd_g000"
 EQ_G0_C, EQ_G0_LS = "#74add1", (0, (1, 1.2))     # lighter blue, dotted: the same EQ model, Fix A off

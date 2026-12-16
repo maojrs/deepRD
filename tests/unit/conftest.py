@@ -18,6 +18,10 @@ import torch
 REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
+# the paper scripts' stage functions (``from pipeline import ...``)
+PAPER_K10 = REPO_ROOT / "scripts" / "stochasticClosureCVAE" / "paper_k10"
+if str(PAPER_K10) not in sys.path:
+    sys.path.append(str(PAPER_K10))
 
 # Dimer geometry shared by every dimer benchmark/CVAE/E3 script.
 BOXSIZE = 5.0

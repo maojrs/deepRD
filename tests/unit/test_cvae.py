@@ -11,8 +11,8 @@ import torch
 from torch.utils.data import DataLoader
 
 import deepRD.tools.dimerTools as dt
-from deepRD.noiseSampler.cvae import datasets, losses
-from deepRD.noiseSampler.cvae.training import train_model
+from deepRD.noiseSampler.cvaeModels.cvae import datasets, losses
+from deepRD.noiseSampler.cvaeModels.cvae.training import train_model
 from deepRD.noiseSampler.cvaeSampler import CVAE_LF, CVAESampler
 
 from conftest import BOXSIZE

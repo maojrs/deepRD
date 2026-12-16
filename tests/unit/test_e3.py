@@ -12,19 +12,19 @@ from e3nn import o3
 from torch.utils.data import DataLoader
 
 import e3_smoke
-from deepRD.noiseSampler.e3cvae.axial_covariance import axial_vector_nll, sample_axial_gaussian
-from deepRD.noiseSampler.e3cvae.diagnostics import E3DimerRolloutSampler
-from deepRD.noiseSampler.e3cvae.losses import fluctuation_dissipation_penalty
-from deepRD.noiseSampler.e3cvae.model import E3DimerCVAE
-from deepRD.noiseSampler.e3cvae.normalization import E3VectorNormalizer
-from deepRD.noiseSampler.e3cvae.reproduce.fd_sampler import E3DimerRolloutSamplerFD
-from deepRD.noiseSampler.e3cvae.tools import (
+from deepRD.noiseSampler.cvaeModels.e3cvae.axial_covariance import axial_vector_nll, sample_axial_gaussian
+from deepRD.noiseSampler.cvaeModels.e3cvae.diagnostics import E3DimerRolloutSampler
+from deepRD.noiseSampler.cvaeModels.e3cvae.losses import fluctuation_dissipation_penalty
+from deepRD.noiseSampler.cvaeModels.e3cvae.model import E3DimerCVAE
+from deepRD.noiseSampler.cvaeModels.e3cvae.normalization import E3VectorNormalizer
+from deepRD.noiseSampler.cvaeModels.e3cvae.fd_sampler import E3DimerRolloutSamplerFD
+from deepRD.noiseSampler.cvaeModels.e3cvae.tools import (
     DimerE3Dataset,
     collate_dimer_e3_graphs,
     construct_dqpipimririm_tensors,
     rotate_batch_vectors,
 )
-from deepRD.noiseSampler.e3cvae.training import train_e3_cvae
+from deepRD.noiseSampler.cvaeModels.e3cvae.training import train_e3_cvae
 
 from conftest import BOXSIZE
 
@@ -144,7 +144,7 @@ def test_rollout_sampler_builds_training_graph(dimer_traj, monkeypatch, feat):
     sample = {k: val[i, n] for k, val in s.items()}
     train_batch = collate_dimer_e3_graphs([norm.transform(sample)], boxsize=BOXSIZE) if not feat else None
     if feat:
-        from deepRD.noiseSampler.e3cvae.tools import build_dimer_graph_batch
+        from deepRD.noiseSampler.cvaeModels.e3cvae.tools import build_dimer_graph_batch
         ns = norm.transform({k: val[None] for k, val in sample.items()})
         train_batch = build_dimer_graph_batch(
             ns["q1"], ns["q2"], ns["v1_n"], ns["v2_n"], ns["r1_n"], ns["r2_n"],

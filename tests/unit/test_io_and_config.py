@@ -8,13 +8,13 @@ import torch
 
 import deepRD.tools.analysisTools as analysisTools
 import deepRD.tools.trajectoryTools as tt
-from deepRD.noiseSampler.cvae import config as cfgmod
-from deepRD.noiseSampler.diagnostics.rollout_diags import _parse_raw, load_trajectories
-from deepRD.noiseSampler.e3cvae.normalization import E3VectorNormalizer
+from deepRD.noiseSampler.cvaeModels.cvae import config as cfgmod
+from deepRD.noiseSampler.cvaeModels.diagnostics.rollout_diags import _parse_raw, load_trajectories
+from deepRD.noiseSampler.cvaeModels.e3cvae.normalization import E3VectorNormalizer
 
 from conftest import REPO_ROOT
 
-DEEP4 = REPO_ROOT / "deepRD/noiseSampler/e3cvae/reproduce/configs/deep4.yaml"
+DEEP4 = REPO_ROOT / "scripts/stochasticClosureCVAE/paper_k10/configs/deep4.yaml"
 
 
 def test_parameters_round_trip(tmp_path):

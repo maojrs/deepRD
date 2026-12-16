@@ -16,7 +16,7 @@ import numpy as np  # noqa: E402
 
 import data as D  # noqa: E402
 import style as S  # noqa: E402
-from deepRD.noiseSampler.diagnostics import plots_dimer as pdz  # noqa: E402
+from deepRD.noiseSampler.cvaeModels.diagnostics import plots_dimer as pdz  # noqa: E402
 
 ROLLOUTS = {"full": "k10_STD_m1", "dropr": "k10_abl_local_dqipi", "1lag": "k10_abl_local_dqipiri",
             "dropdx": "k10_abl_local_pipimririm"}

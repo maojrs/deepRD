@@ -44,15 +44,15 @@ import deepRD
 import deepRD.tools.analysisTools as analysisTools
 import deepRD.tools.trajectoryTools as trajectoryTools
 from deepRD.diffusionIntegrators import langevinNoiseSamplerDimerGlobal
-from deepRD.noiseSampler.cvae.config import (
+from deepRD.noiseSampler.cvaeModels.cvae.config import (
     CVAEConfig, DataSection, ExperimentSection, ModelSection, PathsSection,
     SystemSection, TrainingSection, save_config,
 )
-from deepRD.noiseSampler.cvae.datasets import build_conditioning_and_scalers, get_nlags, make_train_val_ds
-from deepRD.noiseSampler.cvae.rbf import (CVAE_LF_RBF, INTEGRATOR_COND, RAW_MINUS_DX, RBF_COND_TYPE, dx_rbf,
+from deepRD.noiseSampler.cvaeModels.cvae.datasets import build_conditioning_and_scalers, get_nlags, make_train_val_ds
+from deepRD.noiseSampler.cvaeModels.cvae.rbf import (CVAE_LF_RBF, INTEGRATOR_COND, RAW_MINUS_DX, RBF_COND_TYPE, dx_rbf,
                                           load_lf_rbf)
-from deepRD.noiseSampler.cvae.training import train_cvae
-from deepRD.noiseSampler.cvae.transforms import build_local_frame, to_local
+from deepRD.noiseSampler.cvaeModels.cvae.training import train_cvae
+from deepRD.noiseSampler.cvaeModels.cvae.transforms import build_local_frame, to_local
 from deepRD.noiseSampler.cvaeSampler import CVAE_LF
 from deepRD.potentials import pairBistable
 

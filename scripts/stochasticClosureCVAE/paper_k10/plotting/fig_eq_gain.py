@@ -18,7 +18,7 @@ from matplotlib.ticker import FormatStrFormatter, MaxNLocator  # noqa: E402
 
 import data as D  # noqa: E402
 import style as S  # noqa: E402
-from deepRD.noiseSampler.diagnostics import plots_dimer as pdz  # noqa: E402
+from deepRD.noiseSampler.cvaeModels.diagnostics import plots_dimer as pdz  # noqa: E402
 
 EQ_ROLLOUT, EQ_G0_ROLLOUT = "k10_e3_s302_fd_g075", "k10_e3_s302_fd_g000"
 G0_C, G0_LS = "#e6550d", (0, (1, 1.3))           # orange, dotted: the same EQ model, Fix A off

@@ -1,7 +1,7 @@
 import torch
 from e3nn import o3
 from torch.utils.data import Dataset
-from deepRD.noiseSampler.cvae.transforms import minimal_image_rel
+from deepRD.noiseSampler.cvaeModels.cvae.transforms import minimal_image_rel
 
 def radial_embedding(edge_vec, num_basis=16, r_cut=2.0):
     "Embedding for the edge vector."

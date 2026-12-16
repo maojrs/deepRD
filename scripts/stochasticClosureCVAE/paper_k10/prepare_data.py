@@ -2,7 +2,7 @@
 
     python prepare_data.py --config configs/data.yaml [--steps train score coarse fpt] [--workers 10]
 
-Each step is resumable (existing output files are kept). See deepRD.noiseSampler.data.
+Each step is resumable (existing output files are kept). See deepRD.noiseSampler.cvaeModels.data.
 Note: the archived sets were cut on 2026-11-17; raw files 0-99 were replaced and files
 500-616 removed afterwards, so a re-cut from today's raw directory differs from the
 archive for those files. Use the archived sets (Zenodo) to reproduce the paper numbers.
@@ -12,8 +12,8 @@ import argparse
 from _common import load_config
 
 import deepRD.tools.analysisTools as analysisTools
-from deepRD.noiseSampler.data import benchmark as B
-from deepRD.noiseSampler.data import timecg as T
+from deepRD.noiseSampler.cvaeModels.data import benchmark as B
+from deepRD.noiseSampler.cvaeModels.data import timecg as T
 
 STEPS = ("train", "score", "coarse", "fpt")
 

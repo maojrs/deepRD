@@ -10,8 +10,6 @@ regenerated bitwise, checked on simulation 0). A finished rollout is skipped (so
 --extra-gains adds only the missing ones) unless --overwrite.
 """
 import argparse
-import subprocess
-import sys
 from pathlib import Path
 
 from _common import gain_tag, lf_model, lf_stage_dir, load_config, rollout_todo
@@ -30,13 +28,10 @@ def roll_eq(c, gain, workers, overwrite):
     run_dir = Path(r["root"]) / name / r["run"]
     if not rollout_todo(run_dir, overwrite):
         return
-    subprocess.run([sys.executable, "-m", "deepRD.noiseSampler.e3cvae.reproduce.generate_rollout",
-                    "--run-dir", c["out"], "--gains-path", c["out"] + "/fd_gains.json", "--gain", str(gain),
-                    "--output-root", r["root"], "--output-name", name, "--run-name", r["run"],
-                    "--num-simulations", str(r["num_simulations"]), "--tfinal", str(r["tfinal"]),
-                    "--equilibration-steps", str(r["equilibration_steps"]),
-                    "--benchmark-dir", c["train"]["dataset_dir"], "--num-workers", str(workers)]
-                   + (["--overwrite"] if overwrite else []), check=True)
+    from pipeline import eq_rollout
+    eq_rollout.generate(c["out"], c["out"] + "/fd_gains.json", gain, run_dir, c["train"]["dataset_dir"],
+                        num_simulations=r["num_simulations"], tfinal=r["tfinal"],
+                        equilibration_steps=r["equilibration_steps"], num_workers=workers, overwrite=overwrite)
     (run_dir / "DONE").touch()
 
 
@@ -56,7 +51,7 @@ def main():
         for g in [gain] + (c["rollout"].get("extra_gains", []) if a.extra_gains else []):
             roll_eq(c, g, a.workers, a.overwrite)
         return
-    from deepRD.noiseSampler.cvae import lf_rollout
+    from pipeline import lf_rollout
     e = lf_model(c, a.model)
     stage = a.stage or e["final_stage"]
     if stage not in e["rollouts"]:

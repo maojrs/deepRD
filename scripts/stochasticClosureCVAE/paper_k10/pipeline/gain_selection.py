@@ -1,30 +1,20 @@
 """
-FD-gain sweep + automatic selection on the velocity marginal.
+Fix-A gain of the EQ model, selected on the velocity marginal in two stages.
 
-Runs the real reduced-dimer integrator (langevinNoiseSamplerDimerGlobal +
-pairBistable) with the FD-corrected E3 sampler for a list of scalar gains, using
-the same cold-start + equilibration protocol as the production generator (so
-gain=0 reproduces the baseline E3 rollout). For each gain it reports the
-stationary velocity/relative-velocity/aux marginal std ratios against the
-benchmark.
+Rule (paper): the smallest scalar gain whose rollout bond-velocity std ``sigma(dvx)``
+lies within ``tol`` (1 %) of the benchmark, else the closest gain. First-passage times
+are never consulted.
 
-Selection criterion (paper protocol): pick the SMALLEST gain whose bond-velocity
-marginal std ``dvx_std`` lands within ``--select-tol`` (default 1%) of the
-benchmark. The velocity marginal is what Fix-A is calibrated to correct; the
-first-passage kinetics are NOT consulted here (they are scored downstream on the
-full rollout). This makes the choice reproducible without a human reading the
-table.
+* stage 1 (coarse): gains 0-0.8, 20 cold-start simulations x 300 ns, 60 benchmark
+  files as reference -> g1;
+* stage 2 (fine): [g1, g1 + 0.2] in steps of 0.05, 33 simulations x 1000 ns,
+  200 benchmark files -> the selected gain.
 
-Usage
------
-    python -m deepRD.noiseSampler.e3cvae.reproduce.gain_sweep \
-        --run-dir deepRD/noiseSampler/training/results_e3/repro_s302 \
-        --gains-path fd_gains_s302.json \
-        --gain-list 0.0 0.40 0.42 0.45 0.47 0.50 \
-        --num-sims 20 --tfinal 300 --equil 2500 --workers 11 \
-        --write-selected selected_gain_s302.txt
+Stage 2 only looks upward from g1 (e3_s302: stage 1 gave 0.60, stage 2 gave 0.75).
+Each simulation runs the reduced dimer integrator with the FD-corrected E3 sampler,
+cold start plus equilibration as in the production rollouts, seeded by its index.
+``select_gain.py`` calls ``two_stage``.
 """
-import argparse
 import multiprocessing as mp
 from functools import partial
 from pathlib import Path
@@ -36,9 +26,13 @@ import deepRD
 import deepRD.tools.analysisTools as analysisTools
 import deepRD.tools.trajectoryTools as trajectoryTools
 from deepRD.diffusionIntegrators import langevinNoiseSamplerDimerGlobal
-from deepRD.noiseSampler.e3cvae.diagnostics import load_trained_model
-from deepRD.noiseSampler.e3cvae.reproduce.fd_sampler import E3DimerRolloutSamplerFD
+from deepRD.noiseSampler.cvaeModels.e3cvae.diagnostics import load_trained_model
+from deepRD.noiseSampler.cvaeModels.e3cvae.fd_sampler import E3DimerRolloutSamplerFD
 from deepRD.potentials import pairBistable
+
+COARSE = {"gain_list": [0.0, 0.2, 0.3, 0.4, 0.45, 0.5, 0.6, 0.7, 0.8], "num_sims": 20, "tfinal": 300.0,
+          "equil": 2500, "n_ref": 60}
+FINE = {"width": 0.2, "step": 0.05, "num_sims": 33, "tfinal": 1000.0, "equil": 2500, "n_ref": 200}
 
 
 def minimal_image(rel, boxsize):
@@ -140,39 +134,32 @@ def select_gain(results, tol=0.01):
     return closest, False
 
 
-def main():
-    ap = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--run-dir", required=True)
-    ap.add_argument("--gains-path", required=True)
-    ap.add_argument("--gain-list", type=float, nargs="+",
-                    default=[0.0, 0.40, 0.42, 0.45, 0.47, 0.50])
-    ap.add_argument("--num-sims", type=int, default=20)
-    ap.add_argument("--tfinal", type=float, default=300.0)
-    ap.add_argument("--equil", type=int, default=2500)
-    ap.add_argument("--Tr", type=float, default=1.0)
-    ap.add_argument("--Tz", type=float, default=1.0)
-    ap.add_argument("--workers", type=int, default=6)
-    ap.add_argument("--n-ref", type=int, default=60)
-    ap.add_argument("--select-tol", type=float, default=0.01,
-                    help="Max |dvx_std/bench - 1| for a gain to qualify (default 1%%).")
-    ap.add_argument("--benchmark-dir",
-                    default="/group/ag_cmb/scratch/maojrs/stochasticClosure/dimer/boxsize5/benchmark")
-    ap.add_argument("--write-selected", default=None,
-                    help="If set, write the selected gain (bare float) to this file.")
-    args = ap.parse_args()
-
-    _, results = sweep(args.run_dir, args.gains_path, args.gain_list, args.benchmark_dir,
-                       num_sims=args.num_sims, tfinal=args.tfinal, equil=args.equil,
-                       Tr=args.Tr, Tz=args.Tz, workers=args.workers, n_ref=args.n_ref)
-    gain, within_tol = select_gain(results, tol=args.select_tol)
-    flag = "within tol" if within_tol else f"NO gain within {args.select_tol:.0%}; closest"
-    print(f"\n[select] gain = {gain:.2f}  ({flag}; dvx_std/bench = {results[gain]['dvx']:.3f}x, "
-          f"v_std/bench = {results[gain]['v']:.3f}x)")
-    if args.write_selected:
-        Path(args.write_selected).write_text(f"{gain}\n")
-        print(f"[select] wrote {gain} -> {args.write_selected}")
+def fine_grid(g1, width=FINE["width"], step=FINE["step"]):
+    """[g1, g1 + width] in ``step`` increments, rounded to 2 decimals."""
+    n = int(round(width / step)) + 1
+    return [round(g1 + step * i, 2) for i in range(n)]
 
 
-if __name__ == "__main__":
-    main()
+def two_stage(model_dir, gains_path, benchmark_dir, coarse=None, fine=None, tol=0.01, workers=11):
+    """Run stage 1 and stage 2; return a JSON-serializable record with the selected gain."""
+    coarse = {**COARSE, **(coarse or {})}
+    fine = {**FINE, **(fine or {})}
+    out = {"model": "eq", "model_dir": str(model_dir), "gains_path": str(gains_path),
+           "benchmark_dir": str(benchmark_dir), "tol": tol}
+    ref1, res1 = sweep(str(model_dir), str(gains_path), coarse["gain_list"], str(benchmark_dir),
+                       num_sims=coarse["num_sims"], tfinal=coarse["tfinal"], equil=coarse["equil"],
+                       workers=workers, n_ref=coarse["n_ref"])
+    g1, ok1 = select_gain(res1, tol=tol)
+    print(f"[stage 1] gain = {g1:.2f} ({'within tol' if ok1 else 'closest'})", flush=True)
+    grid = fine_grid(g1, fine["width"], fine["step"])
+    ref2, res2 = sweep(str(model_dir), str(gains_path), grid, str(benchmark_dir),
+                       num_sims=fine["num_sims"], tfinal=fine["tfinal"], equil=fine["equil"],
+                       workers=workers, n_ref=fine["n_ref"])
+    g2, ok2 = select_gain(res2, tol=tol)
+    print(f"[stage 2] gain = {g2:.2f} ({'within tol' if ok2 else 'closest'})", flush=True)
+    out["stage1"] = {"settings": coarse, "reference": ref1, "results": {str(k): v for k, v in res1.items()},
+                     "selected": g1, "within_tol": ok1}
+    out["stage2"] = {"settings": {**fine, "gain_list": grid}, "reference": ref2,
+                     "results": {str(k): v for k, v in res2.items()}, "selected": g2, "within_tol": ok2}
+    out["selected"] = g2
+    return out

@@ -5,7 +5,7 @@ light rollout-diagnostic helpers, on synthetic known-answer trajectories.
 import numpy as np
 import pytest
 
-import deepRD.noiseSampler.diagnostics.rollout_diags as rd
+import deepRD.noiseSampler.cvaeModels.diagnostics.rollout_diags as rd
 
 from conftest import REPO_ROOT
 

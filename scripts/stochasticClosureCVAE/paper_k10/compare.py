@@ -11,7 +11,7 @@ from pathlib import Path
 
 from _common import load_config
 
-from deepRD.noiseSampler.diagnostics.compare import compare, format_table
+from deepRD.noiseSampler.cvaeModels.diagnostics.compare import compare, format_table
 
 
 def table1(res, rows):

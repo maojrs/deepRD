@@ -13,9 +13,9 @@ if str(_REPO) not in sys.path:      # run from a checkout without `pip install -
 
 import numpy as np
 
-from deepRD.noiseSampler.diagnostics.acf import blocked_connected_acf
-from deepRD.noiseSampler.diagnostics.compare import DIMER_HI, DIMER_LO, dimer_series, segment
-from deepRD.noiseSampler.diagnostics.rollout_diags import entry_to_arrival_fpt, load_trajectories
+from deepRD.noiseSampler.cvaeModels.diagnostics.acf import blocked_connected_acf
+from deepRD.noiseSampler.cvaeModels.diagnostics.compare import DIMER_HI, DIMER_LO, dimer_series, segment
+from deepRD.noiseSampler.cvaeModels.diagnostics.rollout_diags import entry_to_arrival_fpt, load_trajectories
 
 import style as S
 

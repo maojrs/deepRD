@@ -6,11 +6,11 @@ import numpy as np
 import pytest
 import torch
 
-import deepRD.noiseSampler.cvae.transforms as transforms
-import deepRD.noiseSampler.diagnostics.rollout_diags as rollout_diags
+import deepRD.noiseSampler.cvaeModels.cvae.transforms as transforms
+import deepRD.noiseSampler.cvaeModels.diagnostics.rollout_diags as rollout_diags
 import deepRD.tools.dimerTools as dt
 import deepRD.tools.trajectoryTools as tt
-from deepRD.noiseSampler.e3cvae.reproduce.fd_sampler import _minimal_image as fd_minimal_image
+from deepRD.noiseSampler.cvaeModels.e3cvae.fd_sampler import _minimal_image as fd_minimal_image
 
 from conftest import BOXSIZE
 

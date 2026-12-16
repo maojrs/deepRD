@@ -3,7 +3,7 @@ import torch
 import os
 import deepRD.tools.trajectoryTools as trajectoryTools
 import deepRD.tools.analysisTools as analysisTools
-from deepRD.noiseSampler.cvae.transforms import minimal_image_rel, compute_axisRelVel, compute_dx_dvx, to_local, build_local_frame
+from deepRD.noiseSampler.cvaeModels.cvae.transforms import minimal_image_rel, compute_axisRelVel, compute_dx_dvx, to_local, build_local_frame
 from torch.utils.data import Dataset
 from sklearn.preprocessing import StandardScaler
 

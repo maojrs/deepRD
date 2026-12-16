@@ -23,15 +23,15 @@ noise:
 
 so that Cov(r1 - r2, dv) and Cov(r1 + r2, sv) are pushed toward the benchmark.
 The three ``gamma_*`` gains are the per-channel friction deficits calibrated by
-``calibrate_gains.py``. The scalar gain ``g`` (default 1.0) sweeps 0 (baseline)
+``corrections.friction.calibrate_eq``. The scalar gain ``g`` (default 1.0) sweeps 0 (baseline)
 -> 1 (full calibrated correction); it is selected on the velocity marginal by
-``gain_sweep.py`` and is orthogonal to the calibration.
+the two-stage rule (paper_k10 ``select_gain.py``) and is orthogonal to the calibration.
 """
 import json
 
 import numpy as np
 
-from deepRD.noiseSampler.e3cvae.diagnostics import E3DimerRolloutSampler
+from deepRD.noiseSampler.cvaeModels.e3cvae.diagnostics import E3DimerRolloutSampler
 
 
 def _minimal_image(rel, boxsize):
@@ -46,7 +46,7 @@ class E3DimerRolloutSamplerFD(E3DimerRolloutSampler):
     model, normalizer, boxsize, device, Tr, Tz
         Passed straight through to ``E3DimerRolloutSampler``.
     gains_path : str or Path, optional
-        JSON file written by ``calibrate_gains.py`` holding ``gamma_par``,
+        JSON file written by ``calibrate_eq`` holding ``gamma_par``,
         ``gamma_perp``, ``gamma_com``. Ignored if ``gains`` is given.
     gains : dict, optional
         In-memory gains dict (same keys); takes precedence over ``gains_path``.

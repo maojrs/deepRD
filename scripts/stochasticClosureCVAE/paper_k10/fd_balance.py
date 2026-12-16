@@ -12,7 +12,7 @@ from pathlib import Path
 
 from _common import load_config
 
-from deepRD.noiseSampler.diagnostics import fd_balance as F
+from deepRD.noiseSampler.cvaeModels.diagnostics import fd_balance as F
 
 
 def main():

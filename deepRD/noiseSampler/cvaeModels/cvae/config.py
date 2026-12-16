@@ -167,7 +167,7 @@ def build_model_from_config_e3(config: CVAEConfig):
     if config.data.conditioning != "dqpipimririm":
         raise ValueError("E3DimerCVAE currently expects conditioning='dqpipimririm'.")
 
-    from deepRD.noiseSampler.e3cvae.model import E3DimerCVAE
+    from deepRD.noiseSampler.cvaeModels.e3cvae.model import E3DimerCVAE
 
     hidden_irreps = config.model.hidden_irreps or "32x0e + 16x1o + 8x2e"
     return E3DimerCVAE(

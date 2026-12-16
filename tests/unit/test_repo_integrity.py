@@ -57,21 +57,15 @@ def test_required_dependencies_importable():
 
 def test_setup_py_lists_model_subpackages():
     text = (REPO_ROOT / "setup.py").read_text()
-    for pkg in ("deepRD.noiseSampler.cvae", "deepRD.noiseSampler.e3cvae",
-                "deepRD.noiseSampler.diagnostics", "deepRD.noiseSampler.corrections",
-                "deepRD.noiseSampler.data"):
+    for pkg in ("deepRD.noiseSampler.cvaeModels.cvae", "deepRD.noiseSampler.cvaeModels.e3cvae",
+                "deepRD.noiseSampler.cvaeModels.diagnostics", "deepRD.noiseSampler.cvaeModels.corrections",
+                "deepRD.noiseSampler.cvaeModels.data"):
         assert pkg in text
 
 
 # Only scripts that use argparse: legacy scripts without it would start a
 # simulation (and some prompt on stdin) instead of printing help.
 CLI_OK = [
-    "deepRD/noiseSampler/e3cvae/diagnostics.py",
-    "deepRD/noiseSampler/e3cvae/train_dimer.py",
-    "deepRD/noiseSampler/e3cvae/reproduce/calibrate_gains.py",
-    "deepRD/noiseSampler/e3cvae/reproduce/gain_sweep.py",
-    "deepRD/noiseSampler/e3cvae/reproduce/generate_rollout.py",
-    "deepRD/noiseSampler/e3cvae/reproduce/train.py",
     "scripts/stochasticClosureCVAE/paper_k10/prepare_data.py",
     "scripts/stochasticClosureCVAE/paper_k10/train.py",
     "scripts/stochasticClosureCVAE/paper_k10/calibrate.py",

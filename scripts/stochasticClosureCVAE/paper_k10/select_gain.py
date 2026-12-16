@@ -1,5 +1,5 @@
 """Fix-A gain of the EQ model by the two-stage velocity-marginal rule
-(corrections.gain_selection). CPU.
+(pipeline/gain_selection.py). CPU.
 
     python select_gain.py --config eq.yaml [--workers 11]
 
@@ -12,8 +12,7 @@ import json
 from pathlib import Path
 
 from _common import load_config, refuse_overwrite
-
-from deepRD.noiseSampler.corrections.gain_selection import two_stage
+from pipeline.gain_selection import two_stage
 
 
 def main():
@@ -25,11 +24,11 @@ def main():
     c = load_config(a.config)
     if c["model"] != "eq":
         raise SystemExit("select_gain.py is for the EQ model; the paper keeps LF at g = 0 "
-                         "(see deepRD/noiseSampler/corrections/friction.py)")
+                         "(see deepRD/noiseSampler/cvaeModels/corrections/friction.py)")
     model_dir, rule = Path(c["out"]), c["gain_rule"]
     outs = [model_dir / "gain_selection.json", model_dir / "selected_gain.txt", model_dir / "selected_gain_fine.txt"]
     refuse_overwrite(outs, a.overwrite)
-    res = two_stage("eq", model_dir, model_dir / "fd_gains.json", rule["benchmark_dir"], coarse=rule.get("coarse"),
+    res = two_stage(model_dir, model_dir / "fd_gains.json", rule["benchmark_dir"], coarse=rule.get("coarse"),
                     fine=rule.get("fine"), tol=rule.get("tol", 0.01), workers=a.workers)
     outs[0].write_text(json.dumps(res, indent=2))
     outs[1].write_text(f"{res['stage1']['selected']}\n")

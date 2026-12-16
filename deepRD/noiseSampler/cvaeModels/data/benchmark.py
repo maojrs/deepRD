@@ -29,7 +29,7 @@ import h5py
 import numpy as np
 
 import deepRD.tools.analysisTools as analysisTools
-from deepRD.noiseSampler.diagnostics.rollout_diags import entry_to_arrival_fpt
+from deepRD.noiseSampler.cvaeModels.diagnostics.rollout_diags import entry_to_arrival_fpt
 
 BOXSIZE = 5.0
 DIMER_X0, DIMER_RAD, FPT_MARGIN = 0.5, 0.5, 0.3

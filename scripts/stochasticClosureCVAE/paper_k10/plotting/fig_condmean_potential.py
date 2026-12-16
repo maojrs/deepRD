@@ -18,7 +18,7 @@ from matplotlib.patches import FancyArrowPatch  # noqa: E402
 
 import data as D  # noqa: E402
 import style as S  # noqa: E402
-from deepRD.noiseSampler.diagnostics import plots_dimer as pdz  # noqa: E402
+from deepRD.noiseSampler.cvaeModels.diagnostics import plots_dimer as pdz  # noqa: E402
 
 N_BENCH = 1000        # benchmark windows used for the benchmark curve
 XMIN = 0.25           # bins below hold ~100-150 samples; their noise squashed the y-range

@@ -1002,7 +1002,7 @@ def run_fpt_diagnostics(
     print("Generating FPT plots...")
     # Plot 14 uses the shared publication-styled builder (same as the panels in
     # the combined plot 16); deferred import avoids a circular dependency.
-    from deepRD.noiseSampler.diagnostics import plots_dimer
+    from deepRD.noiseSampler.cvaeModels.diagnostics import plots_dimer
     _order = {"CO": 0, "OC": 1}
     rows_pub = sorted(rows, key=lambda r: _order.get(r["transition_type"], 9))
     _save(plots_dimer.fig_fpt(rows_pub, label=label), "14_fpt_distributions")
@@ -1076,7 +1076,7 @@ def run_fpt_diagnostics_coreset(
             fig.savefig(diag_dir / f"{name}.png", dpi=150, bbox_inches="tight")
             plt.close(fig)
 
-        from deepRD.noiseSampler.diagnostics import plots_dimer
+        from deepRD.noiseSampler.cvaeModels.diagnostics import plots_dimer
         _order = {"CO": 0, "OC": 1}
         rows_pub = sorted(rows, key=lambda r: _order.get(r["transition_type"], 9))
         _save(plots_dimer.fig_fpt(rows_pub, label=label), "14_fpt_distributions")
@@ -1100,7 +1100,7 @@ def save_combined_key_diagnostics(roll: dict, fpt_rows: list[dict],
     ``fpt_rows`` the list returned by :func:`run_fpt_diagnostics`.
     """
     # Deferred import avoids a circular dependency (plots_dimer imports this module).
-    from deepRD.noiseSampler.diagnostics import plots_dimer
+    from deepRD.noiseSampler.cvaeModels.diagnostics import plots_dimer
 
     diag_dir = Path(diag_dir)
     diag_dir.mkdir(parents=True, exist_ok=True)
@@ -1287,7 +1287,7 @@ def run_all_diagnostics(
     # Plots 02 and 03 use the shared publication-styled builders (identical to
     # the panels in the combined plot 16); deferred import avoids a circular
     # dependency (plots_dimer imports this module).
-    from deepRD.noiseSampler.diagnostics import plots_dimer
+    from deepRD.noiseSampler.cvaeModels.diagnostics import plots_dimer
 
     _save(fig_qvr_marginals(b_q, b_v, b_r, q, v, r, label=label),
           "01_qvr_marginals")

@@ -1,6 +1,6 @@
 """Dimer geometry in torch: minimal-image bond vector, the bond-aligned local frame and
 lab <-> local transforms of per-particle vectors. Used by the dimer CVAE samplers
-(deepRD.noiseSampler.cvae, cvaeSampler.CVAE_LF) for local-frame conditioning.
+(deepRD.noiseSampler.cvaeModels.cvae, cvaeSampler.CVAE_LF) for local-frame conditioning.
 """
 import numpy as np
 import torch

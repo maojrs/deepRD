@@ -9,7 +9,7 @@ jump n -> n+k with dt_eff = k*dt the coarse r is
 with v_det the noise-free ABOBA velocity update (force at the half-step position),
 i.e. ``langevinNoiseSamplerDimer.integrateOne`` with the noise term dropped. At k = 1
 this returns the recorded r to float32 round-off (unit test). The bistable analogue is
-``deepRD.noiseSampler.cvae.datasets.compute_r_cg_from_fine``.
+``deepRD.noiseSampler.cvaeModels.cvae.datasets.compute_r_cg_from_fine``.
 
 Differences from the bistable version: the force is the pairBistable PAIR force, equal
 and opposite on the two particles; and dimer files interleave the two particles along

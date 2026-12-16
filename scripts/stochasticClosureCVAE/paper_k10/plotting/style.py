@@ -23,8 +23,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import to_rgb
 
-from deepRD.noiseSampler.diagnostics import plots_dimer as pdz
-from deepRD.noiseSampler.diagnostics.rollout_diags import minimal_image_rel
+from deepRD.noiseSampler.cvaeModels.diagnostics import plots_dimer as pdz
+from deepRD.noiseSampler.cvaeModels.diagnostics.rollout_diags import minimal_image_rel
 
 # colours and labels (the equivariant model is "EQ" in the manuscript)
 BENCH_C = "#111111"

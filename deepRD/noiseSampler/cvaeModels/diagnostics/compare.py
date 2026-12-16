@@ -27,7 +27,7 @@ import numpy as np
 from scipy.stats import ks_2samp, wasserstein_distance
 
 import deepRD.tools.analysisTools as analysisTools
-from deepRD.noiseSampler.diagnostics.rollout_diags import compute_dx_dvx, entry_to_arrival_fpt, load_trajectories
+from deepRD.noiseSampler.cvaeModels.diagnostics.rollout_diags import compute_dx_dvx, entry_to_arrival_fpt, load_trajectories
 
 DIMER_X0, DIMER_RAD, MARGIN = 0.5, 0.5, 0.3
 DIMER_LO, DIMER_HI = DIMER_X0 + MARGIN, DIMER_X0 + 2 * DIMER_RAD - MARGIN
