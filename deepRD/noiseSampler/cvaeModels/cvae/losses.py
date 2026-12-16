@@ -34,11 +34,6 @@ def kl_diag(q_mu, q_logv, p_mu, p_logv, per_sample=False, free_bits=0.0):
 
     return kl.mean() if not per_sample else kl
 
-def gaussian_nll_diag_per_sample(x, mu, log_sig):
-    return gaussian_nll_diag(x, mu, log_sig, per_sample=True)
-
-def kl_diag_per_sample(q_mu, q_logv, p_mu, p_logv):
-    return kl_diag(q_mu, q_logv, p_mu, p_logv, per_sample=True)
 
 def elbo_loss(r_next, dec_out, q, p, beta=1.0, free_bits=0.0, per_sample=False):
     """

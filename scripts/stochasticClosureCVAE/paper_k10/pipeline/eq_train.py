@@ -23,12 +23,12 @@ from torch.utils.data import DataLoader
 
 from deepRD.noiseSampler.cvaeModels.cvae.config import build_model_from_config_e3, load_config, save_config
 from deepRD.noiseSampler.cvaeModels.cvae.datasets import extract_vars, load_datasets
-from deepRD.noiseSampler.cvaeModels.e3cvae.diagnostics import set_seed, split_by_trajectory
 from deepRD.noiseSampler.cvaeModels.e3cvae.normalization import E3VectorNormalizer
 from deepRD.noiseSampler.cvaeModels.e3cvae.tools import (
     DimerE3Dataset, append_z_to_decoder_features, collate_dimer_e3_graphs, construct_dqpipimririm_tensors,
     rotate_batch_vectors)
-from deepRD.noiseSampler.cvaeModels.e3cvae.training import move_graph_batch_to_device, train_e3_cvae
+from deepRD.noiseSampler.cvaeModels.e3cvae.training import (
+    move_graph_batch_to_device, set_seed, split_by_trajectory, train_e3_cvae)
 
 DEFAULT_CONFIG = Path(__file__).resolve().parents[1] / "configs" / "deep4.yaml"
 

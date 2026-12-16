@@ -26,8 +26,7 @@ import deepRD
 import deepRD.tools.analysisTools as analysisTools
 import deepRD.tools.trajectoryTools as trajectoryTools
 from deepRD.diffusionIntegrators import langevinNoiseSamplerDimerGlobal
-from deepRD.noiseSampler.cvaeModels.e3cvae.diagnostics import load_trained_model
-from deepRD.noiseSampler.cvaeModels.e3cvae.fd_sampler import E3DimerRolloutSamplerFD
+from deepRD.noiseSampler.cvaeModels.e3cvae.sampler import E3DimerRolloutSamplerFD, load_trained_model
 from deepRD.potentials import pairBistable
 
 COARSE = {"gain_list": [0.0, 0.2, 0.3, 0.4, 0.45, 0.5, 0.6, 0.7, 0.8], "num_sims": 20, "tfinal": 300.0,

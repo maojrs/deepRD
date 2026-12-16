@@ -10,7 +10,7 @@ import deepRD.noiseSampler.cvaeModels.cvae.transforms as transforms
 import deepRD.noiseSampler.cvaeModels.diagnostics.rollout_diags as rollout_diags
 import deepRD.tools.dimerTools as dt
 import deepRD.tools.trajectoryTools as tt
-from deepRD.noiseSampler.cvaeModels.e3cvae.fd_sampler import _minimal_image as fd_minimal_image
+from deepRD.noiseSampler.cvaeModels.e3cvae.sampler import _minimal_image as fd_minimal_image
 
 from conftest import BOXSIZE
 

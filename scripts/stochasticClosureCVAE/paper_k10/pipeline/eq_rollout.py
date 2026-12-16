@@ -20,8 +20,7 @@ import deepRD
 import deepRD.tools.analysisTools as analysisTools
 import deepRD.tools.trajectoryTools as trajectoryTools
 from deepRD.diffusionIntegrators import langevinNoiseSamplerDimerGlobal
-from deepRD.noiseSampler.cvaeModels.e3cvae.diagnostics import load_trained_model
-from deepRD.noiseSampler.cvaeModels.e3cvae.fd_sampler import E3DimerRolloutSamplerFD
+from deepRD.noiseSampler.cvaeModels.e3cvae.sampler import E3DimerRolloutSamplerFD, load_trained_model
 from deepRD.potentials import pairBistable
 
 

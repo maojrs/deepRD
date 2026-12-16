@@ -13,11 +13,10 @@ from torch.utils.data import DataLoader
 
 import e3_smoke
 from deepRD.noiseSampler.cvaeModels.e3cvae.axial_covariance import axial_vector_nll, sample_axial_gaussian
-from deepRD.noiseSampler.cvaeModels.e3cvae.diagnostics import E3DimerRolloutSampler
 from deepRD.noiseSampler.cvaeModels.e3cvae.losses import fluctuation_dissipation_penalty
 from deepRD.noiseSampler.cvaeModels.e3cvae.model import E3DimerCVAE
 from deepRD.noiseSampler.cvaeModels.e3cvae.normalization import E3VectorNormalizer
-from deepRD.noiseSampler.cvaeModels.e3cvae.fd_sampler import E3DimerRolloutSamplerFD
+from deepRD.noiseSampler.cvaeModels.e3cvae.sampler import E3DimerRolloutSampler, E3DimerRolloutSamplerFD
 from deepRD.noiseSampler.cvaeModels.e3cvae.tools import (
     DimerE3Dataset,
     collate_dimer_e3_graphs,

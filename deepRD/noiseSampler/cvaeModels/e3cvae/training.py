@@ -1,4 +1,7 @@
 import copy
+import random
+
+import numpy as np
 import torch
 import torch.optim as optim
 from tqdm import tqdm
@@ -274,3 +277,22 @@ def evaluate_e3_cvae(model, loader, beta=1.0, device="cpu", free_bits=0.0):
         metrics["sigma_para_mean"] = sigma_col0_sum / max(node_count, 1)
         metrics["sigma_perp_mean"] = sigma_col1_sum / max(node_count, 1)
     return metrics
+
+
+def set_seed(seed: int) -> None:
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+
+def split_by_trajectory(structured: dict, val_fraction: float) -> tuple[dict, dict]:
+    n_traj = structured["q1"].shape[0]
+    split = int((1.0 - val_fraction) * n_traj)
+    if split <= 0 or split >= n_traj:
+        raise ValueError(f"Bad validation split for n_traj={n_traj}, val_fraction={val_fraction}")
+    return (
+        {key: value[:split] for key, value in structured.items()},
+        {key: value[split:] for key, value in structured.items()},
+    )

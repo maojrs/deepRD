@@ -8,7 +8,7 @@ Fix A (friction correction) for both paper models.
   use uncentred dot products; the model's conditional mean is averaged over ``n_draws``
   draws. EQ calibrates on the held-out part of its own training draw (same seed, same
   split), LF on the first files of the score set.
-* ``CVAE_LF_RBF_FD`` (here) and ``e3cvae.fd_sampler.E3DimerRolloutSamplerFD``: the
+* ``CVAE_LF_RBF_FD`` (here) and ``e3cvae.sampler.E3DimerRolloutSamplerFD``: the
   samplers whose lab-frame sample gets the friction term
   ``gain * gamma_ch * (velocity channel)`` added.
 
@@ -24,9 +24,9 @@ import torch
 
 import deepRD.tools.analysisTools as analysisTools
 from deepRD.noiseSampler.cvaeModels.cvae.datasets import build_conditioning_and_scalers, extract_vars, load_datasets
-from deepRD.noiseSampler.cvaeModels.e3cvae.diagnostics import load_trained_model, split_by_trajectory
+from deepRD.noiseSampler.cvaeModels.e3cvae.sampler import load_trained_model
 from deepRD.noiseSampler.cvaeModels.e3cvae.tools import build_dimer_graph_batch, construct_dqpipimririm_tensors
-from deepRD.noiseSampler.cvaeModels.e3cvae.training import move_graph_batch_to_device
+from deepRD.noiseSampler.cvaeModels.e3cvae.training import move_graph_batch_to_device, split_by_trajectory
 from deepRD.noiseSampler.cvaeModels.cvae.rbf import CVAE_LF_RBF, INTEGRATOR_COND, RBF_COND_TYPE, dx_rbf, load_lf_rbf
 
 

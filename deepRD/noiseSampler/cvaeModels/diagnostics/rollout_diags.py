@@ -9,7 +9,6 @@ writes a numerical summary to {sim_dir}/diagnostics/summary.txt.
 from __future__ import annotations
 
 import re
-import textwrap
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -802,60 +801,6 @@ def _fpt_unavailable_note(ax, ttype: str, label: str) -> None:
             bbox=dict(facecolor="white", alpha=0.75, edgecolor="tab:red"))
 
 
-def fig_fpt_distributions_grid(rows: list[dict], label: str = "model",
-                               bins: int = 80, bw_method=None) -> plt.Figure:
-    """
-    Histogram and KDE comparison of FPT distributions, one row per transition type.
-
-    rows: list of dicts, each with keys 'transition_type', 'b_fpt', 'm_fpt'
-          (None if unavailable), 'available' (bool).
-
-    The left (histogram) panel uses a finer binning (``bins`` default 80) for a
-    more precise view of the distribution shape; the right panel uses a
-    boundary-corrected reflected KDE (see :func:`reflected_kde`) so the estimate
-    is consistent near t=0 instead of leaking below zero.
-    """
-    fig, axes = plt.subplots(len(rows), 2, figsize=(12, 4 * len(rows)), squeeze=False)
-    for i, row in enumerate(rows):
-        ttype, b_fpt, m_fpt, available = (
-            row["transition_type"], row["b_fpt"], row["m_fpt"], row["available"]
-        )
-        ax_hist, ax_kde = axes[i]
-
-        tmax = float(max(b_fpt.max(), m_fpt.max()) if available else b_fpt.max())
-        edges = np.linspace(0.0, tmax, bins + 1)
-        ax_hist.hist(b_fpt, bins=edges, density=True, histtype="step",
-                     color=BENCH_COLOR, label="benchmark")
-        if available:
-            ax_hist.hist(m_fpt, bins=edges, density=True, histtype="step",
-                         color=MODEL_COLOR, label=label)
-        ax_hist.set_xlim(0, tmax)
-        ax_hist.set_xlabel("FPT [ns]")
-        ax_hist.set_ylabel("Density")
-        ax_hist.set_title(f"{ttype}: FPT histogram")
-        ax_hist.legend(); ax_hist.grid(alpha=0.25)
-
-        tgrid = np.linspace(0.0, tmax, 512)
-        ax_kde.plot(tgrid, reflected_kde(b_fpt, tgrid, bw_method),
-                    lw=2, color=BENCH_COLOR, label="benchmark")
-        if available:
-            ax_kde.plot(tgrid, reflected_kde(m_fpt, tgrid, bw_method),
-                        "--", lw=2, color=MODEL_COLOR, label=label)
-        ax_kde.set_xlim(0, tmax)
-        ax_kde.set_xlabel("FPT [ns]")
-        ax_kde.set_ylabel("Density")
-        ax_kde.set_title(f"{ttype}: FPT KDE (reflected)")
-        ax_kde.legend(); ax_kde.grid(alpha=0.25)
-
-        if not available:
-            _fpt_unavailable_note(ax_hist, ttype, label)
-            _fpt_unavailable_note(ax_kde, ttype, label)
-
-    fig.suptitle("First passage time distributions (OC / CO)", fontsize=13)
-    fig.tight_layout()
-    return fig
-
-
 def fig_fpt_survival_grid(rows: list[dict], label: str = "model") -> plt.Figure:
     """Survival probability P(T > t), semilog-y, one row per transition type."""
     fig, axes = plt.subplots(len(rows), 1, figsize=(6.5, 4.5 * len(rows)), squeeze=False)
@@ -1015,106 +960,6 @@ def run_fpt_diagnostics(
     print(summary_text)
 
     return rows
-
-
-def run_fpt_diagnostics_coreset(
-    model_dx,
-    dt: float,
-    fpt_bench_dir: str | Path,
-    label: str | None = None,
-    diag_dir: str | Path | None = None,
-    margin: float = FPT_MARGIN,
-) -> list[dict]:
-    """
-    Core-set (entry-to-arrival) FPT diagnostics computed DIRECTLY from a model's
-    equilibrium rollout Δx, compared against the correctly-labeled benchmark
-    reference. This is the project-standard, cold-start-free method (see
-    :func:`entry_to_arrival_fpt`); it needs no separate ``propagateFPT`` run.
-
-    model_dx      : (n_trajs, T) rollout Δx array (np or torch); e.g. the ``"dx"``
-                    entry of the dict returned by :func:`run_all_diagnostics`.
-    dt            : per-output-step time in ns (the ``"dt"`` entry of that dict).
-    fpt_bench_dir : directory with reference simMoriZwanzigFPTs_{OC,CO}_*.xyz
-                    (benchmarkFPTreference/, itself core-set — see
-                    tests/benchmarkFPTs/compute_true_fpt.py).
-    diag_dir      : output directory for 14/15 + fpt_summary.txt.
-    margin        : core-set margin (default 0.3).
-
-    Produces the SAME plots (14_fpt_distributions, 15_fpt_survival) and
-    fpt_summary.txt as :func:`run_fpt_diagnostics`, and returns the same ``rows``
-    structure (usable by :func:`save_combined_key_diagnostics` for plot 16).
-    """
-    model_dx = _np(model_dx)
-    fpt_bench_dir = Path(fpt_bench_dir)
-    if label is None:
-        label = "model"
-    if diag_dir is not None:
-        diag_dir = Path(diag_dir)
-        diag_dir.mkdir(parents=True, exist_ok=True)
-
-    lo = FPT_X0 + margin
-    hi = FPT_X0 + 2 * FPT_RAD - margin
-
-    rows = []
-    for ttype in ("OC", "CO"):
-        b_file = find_fpt_file(fpt_bench_dir, ttype)
-        b_fpt = load_fpt(b_file)
-        m_fpt = entry_to_arrival_fpt(model_dx, lo, hi, ttype, dt)
-        print(f"[{ttype}] benchmark FPTs: {b_file}  ({len(b_fpt)} samples)  |  "
-              f"{label} core-set FPTs from rollout Δx  ({len(m_fpt)} samples)")
-        rows.append({
-            "transition_type": ttype,
-            "b_fpt": b_fpt,
-            "m_fpt": m_fpt,
-            "available": True,
-            "m_dir_expected": "core-set(rollout Δx)",
-            "stats": compute_fpt_stats(b_fpt, m_fpt, label=label),
-        })
-
-    if diag_dir is not None:
-        def _save(fig, name: str):
-            fig.savefig(diag_dir / f"{name}.png", dpi=150, bbox_inches="tight")
-            plt.close(fig)
-
-        from deepRD.noiseSampler.cvaeModels.diagnostics import plots_dimer
-        _order = {"CO": 0, "OC": 1}
-        rows_pub = sorted(rows, key=lambda r: _order.get(r["transition_type"], 9))
-        _save(plots_dimer.fig_fpt(rows_pub, label=label), "14_fpt_distributions")
-        _save(fig_fpt_survival_grid(rows, label=label), "15_fpt_survival")
-
-        summary_text = _format_fpt_summary_combined(rows, label=label)
-        (diag_dir / "fpt_summary.txt").write_text(summary_text)
-        print(f"\nCore-set FPT diagnostics written to: {diag_dir}")
-        print(summary_text)
-
-    return rows
-
-
-def save_combined_key_diagnostics(roll: dict, fpt_rows: list[dict],
-                                  diag_dir: str | Path,
-                                  label: str | None = None) -> None:
-    """
-    Build and save the combined "key diagnostics" figure (plot 16): the Δx/Δv_x
-    distributions (02), Δx/Δv_x ACFs (03) and FPT distributions (14) on one
-    canvas. ``roll`` is the dict returned by :func:`run_all_diagnostics`;
-    ``fpt_rows`` the list returned by :func:`run_fpt_diagnostics`.
-    """
-    # Deferred import avoids a circular dependency (plots_dimer imports this module).
-    from deepRD.noiseSampler.cvaeModels.diagnostics import plots_dimer
-
-    diag_dir = Path(diag_dir)
-    diag_dir.mkdir(parents=True, exist_ok=True)
-    label = label or roll.get("label", "model")
-
-    # order FPT rows CO, OC for a stable layout
-    order = {"CO": 0, "OC": 1}
-    fpt_rows = sorted(fpt_rows, key=lambda r: order.get(r["transition_type"], 9))
-
-    fig = plots_dimer.fig_key_diagnostics(roll, fpt_rows, label=label)
-    path = diag_dir / "16_key_diagnostics.png"
-    fig.savefig(path, dpi=150, bbox_inches="tight")
-    plt.close(fig)
-    print(f"Combined key-diagnostics figure written to: {path}")
 
 
 # ── Main orchestrator ─────────────────────────────────────────────────────────
