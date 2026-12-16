@@ -7,7 +7,7 @@ matched 400 ns blocks; FPT core-set entry-to-arrival (margin 0.3), model rollout
 import sys
 from pathlib import Path
 
-_REPO = Path(__file__).resolve().parents[1]
+_REPO = Path(__file__).resolve().parents[4]
 if str(_REPO) not in sys.path:      # run from a checkout without `pip install -e .`
     sys.path.insert(0, str(_REPO))
 

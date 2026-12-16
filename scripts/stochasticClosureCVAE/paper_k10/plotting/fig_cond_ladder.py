@@ -1,7 +1,7 @@
 """Conditioning-set ladder figure (fig:cond, panel a): P(dx), the dx and dvx ACFs and the CO FPT
 distribution for four conditioning sets, each trained on the k = 10 data and scored against it.
 
-    DEEPRD_DATA=... python paper/fig_cond_ladder.py [--out DIR] [--serif]
+    DEEPRD_DATA=... python plotting/fig_cond_ladder.py [--out DIR] [--serif]
 
 Arms: full = k10_STD_m1 (the pre-DAgger sibling of the LF model); drop r / single lag / drop dx =
 CVAE_LF ladder models (scalar dx, seed 20260616). Writes cond_compare_k10 (.png, .pdf).

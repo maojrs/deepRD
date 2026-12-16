@@ -24,7 +24,7 @@ def _tracked(pattern):
 
 
 PACKAGE_FILES = _tracked("deepRD/*.py")
-SCRIPT_FILES = _tracked("scripts/*.py") + _tracked("paper/*.py")
+SCRIPT_FILES = _tracked("scripts/*.py")
 
 KNOWN_IMPORT_FAILURES = {}
 
@@ -79,9 +79,9 @@ CLI_OK = [
     "scripts/stochasticClosureCVAE/paper_k10/rollout.py",
     "scripts/stochasticClosureCVAE/paper_k10/compare.py",
     "scripts/stochasticClosureCVAE/paper_k10/fd_balance.py",
-    "paper/fig_results.py",
-    "paper/fig_cond_ladder.py",
-    "paper/fig_condmean_potential.py",
+    "scripts/stochasticClosureCVAE/paper_k10/plotting/fig_results.py",
+    "scripts/stochasticClosureCVAE/paper_k10/plotting/fig_cond_ladder.py",
+    "scripts/stochasticClosureCVAE/paper_k10/plotting/fig_condmean_potential.py",
 ]
 CLI_KNOWN_BROKEN = {}
 

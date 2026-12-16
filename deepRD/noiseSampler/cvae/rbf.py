@@ -20,7 +20,7 @@ import joblib
 import numpy as np
 import torch
 
-from deepRD.tools.trajectoryTools import build_local_frame, to_local, to_xyz
+from deepRD.tools.dimerTools import build_local_frame, to_local, to_xyz
 from deepRD.noiseSampler.cvaeSampler import CVAE_LF
 
 RBF_COND_TYPE = "local_dqipipimririm_rbf16"

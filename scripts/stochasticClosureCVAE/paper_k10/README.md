@@ -1,7 +1,11 @@
 # Paper pipeline: reduced dimer, k = 10
 
+*Beyond Markovian Coarse-Graining: Learning Memory Closures with Generative Models*,
+Jakub Tarka, Yuhe Bai and Mauricio J. del Razo.
+
 Code that produces the models, rollouts, tables and figures of the paper (dimer, full MD at
-dt = 0.005 ns coarse-grained by 10 to the 0.05 ns reduced step). Every stage is one script;
+dt = 0.005 ns coarse-grained by 10 to the 0.05 ns reduced step). Every stage is one script
+(the figure scripts are in `plotting/`);
 the settings are in four configs (`configs/`): `data.yaml`, `lf.yaml` (all LF models, picked
 with `--model`), `eq.yaml` and `paper.yaml` (tables). The library code is in `deepRD.noiseSampler`
 (`cvae.rbf`, `cvae.lf_recipe`, `cvae.lf_rollout`, `corrections`, `data`, `diagnostics`), the
@@ -40,7 +44,7 @@ are written next to them):
 | rollouts | `python rollout.py --config lf.yaml --model m1` (the ladder's full arm: `--stage STD`), `python rollout.py --config eq.yaml --extra-gains` | CPU, 11 workers | not timed |
 | Table I | `python compare.py --config paper.yaml` | CPU | ~15 min |
 | Table II | `python fd_balance.py --config paper.yaml` | CPU | minutes |
-| figures | `python paper/fig_results.py`, `fig_cond_ladder.py`, `fig_condmean_potential.py` | CPU | minutes each |
+| figures | `python plotting/fig_results.py`, `fig_cond_ladder.py`, `fig_condmean_potential.py` | CPU | minutes each |
 
 From the archived models: rollouts (all models in `paper.yaml`), then the last three rows.
 Scripts that write models or gains refuse to replace existing ones (the archived paper models

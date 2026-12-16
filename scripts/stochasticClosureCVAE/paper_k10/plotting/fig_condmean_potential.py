@@ -2,7 +2,7 @@
 conformations, and E[r_par^{n+1} | dx_n] of the benchmark and of three dx featurizations, all
 on the k = 10 data.
 
-    DEEPRD_DATA=... python paper/fig_condmean_potential.py [--out DIR] [--serif]
+    DEEPRD_DATA=... python plotting/fig_condmean_potential.py [--out DIR] [--serif]
 
 Arms: RBF embedding = k10_DAG1_m1 (the LF model), scalar dx = k10_scalar_DAG1, no dx =
 k10_abl_local_pipimririm. Writes condmean_potential_k10 (.png, .pdf).

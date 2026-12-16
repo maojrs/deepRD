@@ -12,7 +12,7 @@ make_condmean_potential_figure}.py (2026-12-08): only what the k = 10 figures us
 import sys
 from pathlib import Path
 
-_REPO = Path(__file__).resolve().parents[1]
+_REPO = Path(__file__).resolve().parents[4]
 if str(_REPO) not in sys.path:      # run from a checkout without `pip install -e .`
     sys.path.insert(0, str(_REPO))
 
@@ -72,7 +72,7 @@ def apply(serif=False, pair=False, bench_label=None):
 
 def data_root():
     if "DEEPRD_DATA" not in os.environ:
-        raise SystemExit("set DEEPRD_DATA to the data root (see paper/README.md)")
+        raise SystemExit("set DEEPRD_DATA to the data root (see the paper_k10 README.md)")
     return Path(os.environ["DEEPRD_DATA"])
 
 

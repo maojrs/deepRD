@@ -2,7 +2,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from deepRD.tools.trajectoryTools import minimal_image_rel, build_local_frame, to_local, to_xyz, dimer_rel_com, dimer_from_rel_com
+from deepRD.tools.dimerTools import minimal_image_rel, build_local_frame, to_local, to_xyz, dimer_rel_com, dimer_from_rel_com
 import deepRD.noiseSampler.cvae.models as models
 import deepRD.noiseSampler.cvae.transforms as transforms
 from deepRD.tools.modelsTools import MLP as MLP

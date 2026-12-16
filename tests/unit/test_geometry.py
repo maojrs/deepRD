@@ -8,6 +8,7 @@ import torch
 
 import deepRD.noiseSampler.cvae.transforms as transforms
 import deepRD.noiseSampler.diagnostics.rollout_diags as rollout_diags
+import deepRD.tools.dimerTools as dt
 import deepRD.tools.trajectoryTools as tt
 from deepRD.noiseSampler.e3cvae.reproduce.fd_sampler import _minimal_image as fd_minimal_image
 
@@ -24,13 +25,13 @@ def _random_pairs(n=500, seed=0):
 def test_minimal_image_known_answer():
     q1 = torch.tensor([[2.4, 0.0, 0.0]], dtype=torch.float64)
     q2 = torch.tensor([[-2.4, 0.0, 0.0]], dtype=torch.float64)
-    rel = tt.minimal_image_rel(q1, q2, boxsize=BOXSIZE)
+    rel = dt.minimal_image_rel(q1, q2, boxsize=BOXSIZE)
     torch.testing.assert_close(rel, torch.tensor([[0.2, 0.0, 0.0]], dtype=torch.float64))
 
 
 def test_minimal_image_copies_agree():
     q1, q2 = _random_pairs()
-    ref = tt.minimal_image_rel(q1, q2, boxsize=BOXSIZE)
+    ref = dt.minimal_image_rel(q1, q2, boxsize=BOXSIZE)
     assert (ref.abs() <= BOXSIZE / 2 + 1e-12).all()
     torch.testing.assert_close(transforms.minimal_image_rel(q1, q2, boxsize=BOXSIZE), ref)
     torch.testing.assert_close(rollout_diags.minimal_image_rel(q1, q2, boxsize=BOXSIZE), ref)
@@ -42,10 +43,10 @@ def test_minimal_image_copies_agree():
 
 def test_minimal_image_nonperiodic_is_plain_difference():
     q1, q2 = _random_pairs()
-    torch.testing.assert_close(tt.minimal_image_rel(q1, q2, boxsize=BOXSIZE, boundary_type="none"), q2 - q1)
+    torch.testing.assert_close(dt.minimal_image_rel(q1, q2, boxsize=BOXSIZE, boundary_type="none"), q2 - q1)
 
 
-@pytest.mark.parametrize("module", [tt, transforms])
+@pytest.mark.parametrize("module", [dt, transforms])
 def test_local_frame_is_right_handed_orthonormal_and_bond_aligned(module):
     q1, q2 = _random_pairs()
     # include a bond exactly along x to hit the |e1_x| >= 0.9 branch
@@ -55,7 +56,7 @@ def test_local_frame_is_right_handed_orthonormal_and_bond_aligned(module):
     eye = torch.eye(3, dtype=R.dtype).expand_as(R)
     torch.testing.assert_close(R.transpose(-1, -2) @ R, eye, atol=1e-10, rtol=0)
     torch.testing.assert_close(torch.linalg.det(R), torch.ones(len(R), dtype=R.dtype))
-    rel = tt.minimal_image_rel(q1, q2, boxsize=BOXSIZE)
+    rel = dt.minimal_image_rel(q1, q2, boxsize=BOXSIZE)
     torch.testing.assert_close(bond, rel.norm(dim=-1))
     torch.testing.assert_close(R[..., 0], rel / bond[:, None])
     # the bond vector is (|d|, 0, 0) in its own local frame
@@ -63,7 +64,7 @@ def test_local_frame_is_right_handed_orthonormal_and_bond_aligned(module):
     torch.testing.assert_close(loc[:, 1:], torch.zeros_like(loc[:, 1:]), atol=1e-10, rtol=0)
 
 
-@pytest.mark.parametrize("module", [tt, transforms])
+@pytest.mark.parametrize("module", [dt, transforms])
 def test_to_local_to_xyz_round_trip_multiblock(module):
     q1, q2 = _random_pairs(64)
     R, _ = module.build_local_frame(q1, q2, boxsize=BOXSIZE)
@@ -78,14 +79,14 @@ def test_to_local_to_xyz_round_trip_multiblock(module):
 
 def test_rel_com_round_trip():
     a1, a2 = torch.randn(2, 10, 3, dtype=torch.float64)
-    rel, com = tt.dimer_rel_com(a1, a2)
+    rel, com = dt.dimer_rel_com(a1, a2)
     torch.testing.assert_close(rel, a2 - a1)
-    b1, b2 = tt.dimer_from_rel_com(rel, com)
+    b1, b2 = dt.dimer_from_rel_com(rel, com)
     torch.testing.assert_close(b1, a1)
     torch.testing.assert_close(b2, a2)
-    R, _ = tt.build_local_frame(*_random_pairs(10), boxsize=BOXSIZE)
-    l1, l2 = tt.dimer_to_local(R, a1, a2)
-    c1, c2 = tt.dimer_to_xyz(R, l1, l2)
+    R, _ = dt.build_local_frame(*_random_pairs(10), boxsize=BOXSIZE)
+    l1, l2 = dt.dimer_to_local(R, a1, a2)
+    c1, c2 = dt.dimer_to_xyz(R, l1, l2)
     torch.testing.assert_close(c1, a1)
     torch.testing.assert_close(c2, a2)
 

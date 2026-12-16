@@ -1,7 +1,7 @@
 """Results figure (fig:results): bond-length / axial-velocity marginals, their ACFs, and the
 CO / OC first-passage-time distributions of the LF and EQ models against the benchmark.
 
-    DEEPRD_DATA=... python paper/fig_results.py [--out DIR] [--serif]
+    DEEPRD_DATA=... python plotting/fig_results.py [--out DIR] [--serif]
 
 Writes marginals, acf, fpt (.png, .pdf). LF = k10_DAG1_m1, EQ = k10_e3_s302_fd_g075.
 --with-eq-g0 adds EQ without the friction correction (k10_e3_s302_fd_g000) and writes

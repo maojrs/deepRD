@@ -10,7 +10,7 @@ import pytest
 import torch
 from torch.utils.data import DataLoader
 
-import deepRD.tools.trajectoryTools as tt
+import deepRD.tools.dimerTools as dt
 from deepRD.noiseSampler.cvae import datasets, losses
 from deepRD.noiseSampler.cvae.training import train_model
 from deepRD.noiseSampler.cvaeSampler import CVAE_LF, CVAESampler
@@ -76,7 +76,7 @@ def test_local_frame_dataset_shapes_and_frame_invariance(dimer_traj):
     assert r_next.shape == (n_traj, T - 2, 6) and c.shape == (n_traj, T - 2, 25)
     # dx column equals the minimal-image bond length at time n
     q1, q2 = q[:, 0::2], q[:, 1::2]
-    dx = tt.minimal_image_rel(q1[:, 1:-1], q2[:, 1:-1], boxsize=BOXSIZE).norm(dim=-1)
+    dx = dt.minimal_image_rel(q1[:, 1:-1], q2[:, 1:-1], boxsize=BOXSIZE).norm(dim=-1)
     torch.testing.assert_close(c[..., 0], dx)
     # local-frame features must not change under a global translation
     shift = torch.tensor([0.37, -0.81, 1.2])
@@ -170,7 +170,7 @@ def test_cvae_lf_rollout_conditioning_matches_training(dimer_traj, identity_scal
     v1, v2 = v[:, 0::2], v[:, 1::2]
     r1, r2 = r[:, 0::2], r[:, 1::2]
     for i, n in [(0, 1), (1, 5), (2, 10)]:
-        dx = tt.minimal_image_rel(q1[i, n], q2[i, n], boxsize=BOXSIZE).norm()
+        dx = dt.minimal_image_rel(q1[i, n], q2[i, n], boxsize=BOXSIZE).norm()
         state = torch.cat([q1[i, n], q2[i, n], dx[None], v1[i, n], v2[i, n], v1[i, n - 1], v2[i, n - 1],
                            r1[i, n], r2[i, n], r1[i, n - 1], r2[i, n - 1]]).numpy()
         captured = {}
