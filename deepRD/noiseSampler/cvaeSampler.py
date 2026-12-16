@@ -91,10 +91,8 @@ class CVAE_LF(CVAESampler):
                 "local_dqipipimririm": 25,
                 "local_dqipiririm": 19,   # no v^{n-1} (E15)
                 "local_dqidpipipimririm": 26,
-                "local_dqidpipimmrimm": 38,
                 "local_dqipiri": 13,
                 "local_dqiririm": 13,   # velocity-free (E5): dx + r^n + r^{n-1}
-                "local_piri": 12,
                 "local_dqipi": 7,
             },
         }
@@ -244,7 +242,7 @@ class CVAE_LF(CVAESampler):
             c_loc_t = torch.cat((dq, to_local(R, c_t[..., 1:])), dim=-1)
             # Optional but very useful sanity check
 
-        elif self.cond_type in ('local_dqidpipipimririm', 'local_dqidpipimmrimm'):
+        elif self.cond_type == 'local_dqidpipipimririm':
             # first coordinate "after"
             dq = c_t[..., 0:1]
             dp = c_t[..., 1:2]
@@ -264,13 +262,6 @@ class CVAE_LF(CVAESampler):
             # satisfied -- same convention as local_dqipiri.
             dq = bond_len[:, None]
             c_loc_t = torch.cat((dq, to_local(R, c_t)), dim=-1)
-
-        elif self.cond_type == 'local_piri':
-            # raw state is [q1,q2,v1,v2,r1,r2] (same as local_dqipiri) but dq
-            # is dropped from the conditioning entirely; dq is only set here
-            # to satisfy the shared sanity check below.
-            dq = bond_len[:, None]
-            c_loc_t = to_local(R, c_t)
 
         elif self.cond_type == 'local_dqipi':
             # raw state is [q1,q2,v1,v2] (no r) — the integrator branch for
