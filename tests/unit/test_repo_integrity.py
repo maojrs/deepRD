@@ -82,6 +82,7 @@ CLI_OK = [
     "scripts/stochasticClosureCVAE/paper_k10/plotting/fig_results.py",
     "scripts/stochasticClosureCVAE/paper_k10/plotting/fig_cond_ladder.py",
     "scripts/stochasticClosureCVAE/paper_k10/plotting/fig_condmean_potential.py",
+    "scripts/stochasticClosureCVAE/paper_k10/plotting/fig_eq_gain.py",
 ]
 CLI_KNOWN_BROKEN = {}
 

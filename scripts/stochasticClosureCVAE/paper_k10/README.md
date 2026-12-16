@@ -44,7 +44,7 @@ are written next to them):
 | rollouts | `python rollout.py --config lf.yaml --model m1` (the ladder's full arm: `--stage STD`), `python rollout.py --config eq.yaml --extra-gains` | CPU, 11 workers | not timed |
 | Table I | `python compare.py --config paper.yaml` | CPU | ~15 min |
 | Table II | `python fd_balance.py --config paper.yaml` | CPU | minutes |
-| figures | `python plotting/fig_results.py`, `fig_cond_ladder.py`, `fig_condmean_potential.py` | CPU | minutes each |
+| figures | `python plotting/fig_results.py`, `fig_cond_ladder.py`, `fig_condmean_potential.py`, `fig_eq_gain.py` (appendix) | CPU | minutes each |
 
 From the archived models: rollouts (all models in `paper.yaml`), then the last three rows.
 Scripts that write models or gains refuse to replace existing ones (the archived paper models
