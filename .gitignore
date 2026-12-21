@@ -4,3 +4,10 @@
 
 # Model checkpoints (keep outside repo)
 deepRD/noiseSampler/Diffusion_checkpoints/
+
+# Python build and cache files
+build/
+dist/
+*.egg-info/
+__pycache__/
+.ipynb_checkpoints/

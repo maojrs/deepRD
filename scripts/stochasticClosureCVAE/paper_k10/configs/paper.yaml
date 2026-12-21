@@ -1,0 +1,22 @@
+# Evaluation of the archived (or regenerated) rollouts: Table I, the seed footnote and the
+# marginal/ACF statements (compare), and Table II (fd_balance).
+bench_score: ${DEEPRD_DATA}/bench_k10_score
+fpt_reference: ${DEEPRD_DATA}/benchmarkFPTreference_0005_uncut
+out: ${DEEPRD_DATA}/paper_k10                       # compare_paper_k10.{json,txt}, fd_balance.json, tables
+compare:                                            # label -> rollout dir; "LF *" labels form the seed band
+  LF m1: ${DEEPRD_DATA}/rollouts_k10/k10_DAG1_m1/60x10000
+  LF m2: ${DEEPRD_DATA}/rollouts_k10/k10_DAG1_m2/60x10000
+  LF m3: ${DEEPRD_DATA}/rollouts_k10/k10_DAG1_m3/60x10000
+  LF m4: ${DEEPRD_DATA}/rollouts_k10/k10_DAG1_m4/60x10000
+  LF m5: ${DEEPRD_DATA}/rollouts_k10/k10_DAG1_m5/60x10000
+  LF m6: ${DEEPRD_DATA}/rollouts_k10/k10_DAG1_m6/60x10000
+  EQ g0.75: ${DEEPRD_DATA}/rollouts_k10/k10_e3_s302_fd_g075/60x10000
+  EQ g0.60: ${DEEPRD_DATA}/rollouts_k10/k10_e3_s302_fd_g060/60x10000
+  EQ g0: ${DEEPRD_DATA}/rollouts_k10/k10_e3_s302_fd_g000/60x10000
+table1: {benchmark: benchmark, LF: LF m1, EQ: EQ g0.75}
+fd_balance:                                         # label -> [file glob, number of files]
+  bench: ["${DEEPRD_DATA}/bench_k10_score/simMoriZwanzig_*.h5", 600]
+  LF: ["${DEEPRD_DATA}/rollouts_k10/k10_DAG1_m1/60x10000/simMoriZwanzigReduced_*.h5", 20]
+  EQ g=0: ["${DEEPRD_DATA}/rollouts_k10/k10_e3_s302_fd_g000/60x10000/simMoriZwanzigReduced_*.h5", 20]
+  EQ g=0.75: ["${DEEPRD_DATA}/rollouts_k10/k10_e3_s302_fd_g075/60x10000/simMoriZwanzigReduced_*.h5", 20]
+table2: {LF: LF m1, "EQ g=0": EQ g0, "EQ g=0.75": EQ g0.75}   # sigma(dvx) column from compare

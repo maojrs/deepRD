@@ -1,0 +1,28 @@
+# Paper data (k = 10): full-system MD at dt = 0.005 ns (maojrs' msmrd2 output, 500 files x
+# 2500 ns, trajtype moriZwanzigVelocity) -> disjoint training and scoring sets, coarse-grained
+# by 10 onto the 0.05 ns grid, plus the uncut first-passage-time reference.
+# ${DEEPRD_MD}: the raw MD directory. ${DEEPRD_DATA}: where the derived sets are written
+# (the Zenodo archive has this layout).
+raw_md: ${DEEPRD_MD}
+train:
+  files: [0, 200]              # source file indices [first, stop)
+  trim_ns: 100.0
+  window_ns: 500.0             # 4 pieces per file -> 800 training trajectories
+  out: ${DEEPRD_DATA}/bench_train_500ns
+score:
+  files: [200, 617]
+  n_windows: 2500
+  trim_ns: 100.0
+  window_ns: 400.0
+  decimate: 10                 # every 10th fine step: 0.05 ns grid
+  out: ${DEEPRD_DATA}/bench_score_dec10_400ns
+coarse:
+  k: 10                        # dt_eff = 0.05 ns
+  fine_dt: 0.005
+  train_out: ${DEEPRD_DATA}/bench_k10_train
+  score_out: ${DEEPRD_DATA}/bench_k10_score
+fpt_reference:
+  files: [200, 617]
+  trim_ns: 100.0
+  decimate: 10
+  out: ${DEEPRD_DATA}/benchmarkFPTreference_0005_uncut

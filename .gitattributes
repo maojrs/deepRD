@@ -1,0 +1,25 @@
+# Jupyter notebooks are committed without outputs, execution counts or environment
+# metadata. The filter itself is per clone; set it up once with
+#   pip install nbstripout
+#   git config filter.nbstripout.clean nbstripout
+#   git config filter.nbstripout.smudge cat
+#   git config filter.nbstripout.required true
+#   git config filter.nbstripout.extrakeys "metadata.kernelspec metadata.language_info"
+#   git config diff.ipynb.textconv "nbstripout -t"
+# tests/unit/test_notebooks_clean.py enforces the result even where the filter is missing.
+*.ipynb filter=nbstripout diff=ipynb
+*.zpln  filter=nbstripout
+
+# maojrs' notebooks: kept byte-identical to master, so never filtered.
+notebooks/geneticFeedbackModel.ipynb                                 -filter !diff
+notebooks/langevin.ipynb                                             -filter !diff
+notebooks/langevinNoiseSampler.ipynb                                 -filter !diff
+notebooks/openSystems/classic_smoluchowski.ipynb                     -filter !diff
+notebooks/openSystems/plotSmoluchowski.ipynb                         -filter !diff
+notebooks/overdampedLangevin.ipynb                                   -filter !diff
+notebooks/stochasticClosure/01_generateBinningSamplingModel.ipynb    -filter !diff
+notebooks/stochasticClosure/02_runLangevinNoiseSampler.ipynb         -filter !diff
+notebooks/stochasticClosure/03_plotComparisonBistable.ipynb          -filter !diff
+notebooks/stochasticClosure/03_plotComparisonConstrainedDimer.ipynb  -filter !diff
+notebooks/stochasticClosure/03_plotComparisonDimer.ipynb             -filter !diff
+notebooks/stochasticClosure/03_plotComparisonHarmonic.ipynb          -filter !diff
